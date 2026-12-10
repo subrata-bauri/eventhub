@@ -77,6 +77,22 @@ trimmed and normalized to lowercase; passwords are hashed with Node.js
 `scrypt` before persistence and are never returned. Registration accepts only
 email and password fields and always assigns the regular-user role.
 
+## Login and tokens
+
+`POST /api/auth/login` returns a signed HS256 bearer token that expires after
+15 minutes. Set `JWT_SECRET` in the ignored `backend/.env` to at least 32 random
+bytes; for example, generate a value with:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+For local development or evaluation, provision an administrator with a
+one-time seed command that reads `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the
+ignored environment file, hashes the password, and creates an `ADMIN` record.
+Keep it separate from public registration, use no default credentials, and
+restrict it to the intended development/evaluation database.
+
 ## TDD approach
 
 Work on one feature at a time: write a focused test and run it to confirm it
@@ -100,3 +116,5 @@ AI assistance was also used to design the Prisma schema and migration, configure
 separate development and test database connections, and verify the database
 setup. It was also used to develop and test the user-registration endpoint,
 password hashing, validation, duplicate handling, and role protection.
+AI assistance was also used to implement and test login, signed access tokens,
+and authentication and authorization middleware.

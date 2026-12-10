@@ -81,4 +81,62 @@ describe("POST /api/auth/register", () => {
       });
     });
   });
+
+  describe("invalid input", () => {
+    const invalidEmail = "not-an-email";
+    const validEmail = "invalid-registration@example.com";
+    const invalidInputs = [
+      {
+        name: "malformed email",
+        body: { email: invalidEmail, password },
+        error: "A valid email address is required."
+      },
+      {
+        name: "missing email",
+        body: { password },
+        error: "A valid email address is required."
+      },
+      {
+        name: "missing password",
+        body: { email: validEmail },
+        error: "Password must be at least 12 characters."
+      },
+      {
+        name: "short password",
+        body: { email: validEmail, password: "short" },
+        error: "Password must be at least 12 characters."
+      },
+      {
+        name: "overlong password",
+        body: { email: validEmail, password: "x".repeat(129) },
+        error: "Password must be no more than 128 characters."
+      }
+    ];
+
+    afterEach(async () => {
+      await testPrisma.user.deleteMany({
+        where: { email: { in: [invalidEmail, validEmail] } }
+      });
+    });
+
+    it.each(invalidInputs)("returns a clear validation error for $name", async ({ body, error }) => {
+      const response = await request(createApp())
+        .post("/api/auth/register")
+        .send(body);
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error });
+    });
+
+    it("rejects a non-object request body", async () => {
+      const response = await request(createApp())
+        .post("/api/auth/register")
+        .send(null);
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: "Request body must be a JSON object."
+      });
+    });
+  });
 });

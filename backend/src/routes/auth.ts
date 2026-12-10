@@ -1,7 +1,8 @@
 import { Prisma } from "../generated/prisma/client.js";
 import { Router } from "express";
 import { getPrismaClient } from "../db.js";
-import { hashPassword } from "../password.js";
+import { hashPassword, verifyPassword } from "../password.js";
+import { ACCESS_TOKEN_TTL_SECONDS, createAccessToken } from "../tokens.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_EMAIL_LENGTH = 254;
@@ -92,6 +93,50 @@ authRouter.post("/register", async (request, response, next) => {
       });
     }
 
+    return next(error);
+  }
+});
+
+authRouter.post("/login", async (request, response, next) => {
+  const validation = validateRegistrationInput(request.body);
+  if (!validation.success) {
+    return response.status(400).json({
+      error: "Email and password are required."
+    });
+  }
+
+  try {
+    const user = await getPrismaClient().user.findUnique({
+      where: { email: validation.input.email },
+      select: {
+        id: true,
+        email: true,
+        passwordHash: true,
+        role: true
+      }
+    });
+    const passwordMatches = await verifyPassword(
+      validation.input.password,
+      user?.passwordHash ?? null
+    );
+
+    if (!user || !passwordMatches) {
+      return response.status(401).json({ error: "Invalid email or password." });
+    }
+
+    const accessToken = await createAccessToken(user);
+
+    return response.status(200).json({
+      accessToken,
+      tokenType: "Bearer",
+      expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role
+      }
+    });
+  } catch (error) {
     return next(error);
   }
 });

@@ -139,4 +139,27 @@ describe("POST /api/auth/register", () => {
       });
     });
   });
+
+  describe("role assignment", () => {
+    const email = "role-manipulation@example.com";
+
+    afterEach(async () => {
+      await testPrisma.user.deleteMany({ where: { email } });
+    });
+
+    it("rejects client-supplied roles", async () => {
+      const response = await request(createApp())
+        .post("/api/auth/register")
+        .send({
+          email,
+          password,
+          role: "ADMIN"
+        });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: "Only email and password may be provided."
+      });
+    });
+  });
 });

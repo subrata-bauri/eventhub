@@ -36,16 +36,21 @@ describe("POST /api/auth/register", () => {
 
   describe("duplicate email", () => {
     const duplicateEmail = "existing@example.com";
+    const emailVariants = [
+      duplicateEmail,
+      duplicateEmail.toUpperCase(),
+      ` ${duplicateEmail.toUpperCase()} `
+    ];
 
     beforeEach(async () => {
-      await testPrisma.user.deleteMany({ where: { email: duplicateEmail } });
+      await testPrisma.user.deleteMany({ where: { email: { in: emailVariants } } });
       await testPrisma.user.create({
         data: { email: duplicateEmail, passwordHash: "existing-hash" }
       });
     });
 
     afterEach(async () => {
-      await testPrisma.user.deleteMany({ where: { email: duplicateEmail } });
+      await testPrisma.user.deleteMany({ where: { email: { in: emailVariants } } });
     });
 
     it("returns a conflict instead of creating a second account", async () => {
@@ -53,6 +58,20 @@ describe("POST /api/auth/register", () => {
         .post("/api/auth/register")
         .send({
           email: duplicateEmail,
+          password: "correct-horse-battery"
+        });
+
+      expect(response.status).toBe(409);
+      expect(response.body).toEqual({
+        error: "An account with this email already exists."
+      });
+    });
+
+    it("normalizes email casing and surrounding whitespace", async () => {
+      const response = await request(createApp())
+        .post("/api/auth/register")
+        .send({
+          email: ` ${duplicateEmail.toUpperCase()} `,
           password: "correct-horse-battery"
         });
 

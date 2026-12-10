@@ -152,6 +152,42 @@ eventsRouter.get("/", authenticate, async (_request, response, next) => {
   }
 });
 
+eventsRouter.put("/:id", authenticate, requireRole("ADMIN"), async (request, response, next) => {
+  const validation = validateEventInput(request.body);
+  if (!validation.success) {
+    return response.status(400).json({ error: validation.error });
+  }
+
+  const id = request.params.id;
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) {
+    return response.status(404).json({ error: "Event not found." });
+  }
+
+  try {
+    const event = await getPrismaClient().event.update({
+      where: { id, deletedAt: null },
+      data: validation.event,
+      select: EVENT_SELECT
+    });
+
+    return response.status(200).json(serializeEvent(event));
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        return response.status(409).json({
+          error: "An event with this code already exists."
+        });
+      }
+
+      if (error.code === "P2025") {
+        return response.status(404).json({ error: "Event not found." });
+      }
+    }
+
+    return next(error);
+  }
+});
+
 eventsRouter.post("/", authenticate, requireRole("ADMIN"), async (request, response, next) => {
   const validation = validateEventInput(request.body);
   if (!validation.success) {

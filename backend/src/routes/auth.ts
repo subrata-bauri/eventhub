@@ -9,7 +9,7 @@ authRouter.post("/register", async (request, response, next) => {
   try {
     const user = await getPrismaClient().user.create({
       data: {
-        email: request.body.email,
+        email: request.body.email.trim().toLowerCase(),
         passwordHash: await hashPassword(request.body.password),
         role: "USER"
       },

@@ -41,6 +41,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isUuid(value: string): boolean {
+  return /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
+}
+
 function validateEventInput(body: unknown): EventValidationResult {
   if (!isRecord(body)) {
     return { success: false, error: "Request body must be a JSON object." };
@@ -159,7 +163,7 @@ eventsRouter.put("/:id", authenticate, requireRole("ADMIN"), async (request, res
   }
 
   const id = request.params.id;
-  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) {
+  if (!isUuid(id)) {
     return response.status(404).json({ error: "Event not found." });
   }
 
@@ -184,6 +188,28 @@ eventsRouter.put("/:id", authenticate, requireRole("ADMIN"), async (request, res
       }
     }
 
+    return next(error);
+  }
+});
+
+eventsRouter.delete("/:id", authenticate, requireRole("ADMIN"), async (request, response, next) => {
+  const id = request.params.id;
+  if (!isUuid(id)) {
+    return response.status(404).json({ error: "Event not found." });
+  }
+
+  try {
+    const result = await getPrismaClient().event.updateMany({
+      where: { id, deletedAt: null },
+      data: { deletedAt: new Date() }
+    });
+
+    if (result.count === 0) {
+      return response.status(404).json({ error: "Event not found." });
+    }
+
+    return response.status(204).end();
+  } catch (error) {
     return next(error);
   }
 });

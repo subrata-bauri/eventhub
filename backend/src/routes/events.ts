@@ -130,10 +130,27 @@ function validateEventInput(body: unknown): EventValidationResult {
 function serializeEvent<T extends { ticketPrice: Prisma.Decimal }>(
   event: T
 ): Omit<T, "ticketPrice"> & { ticketPrice: string } {
-  return { ...event, ticketPrice: event.ticketPrice.toString() };
+  return { ...event, ticketPrice: event.ticketPrice.toFixed(2) };
 }
 
 export const eventsRouter = Router();
+
+eventsRouter.get("/", authenticate, async (_request, response, next) => {
+  try {
+    const events = await getPrismaClient().event.findMany({
+      where: {
+        startsAt: { gt: new Date() },
+        deletedAt: null
+      },
+      orderBy: { startsAt: "asc" },
+      select: EVENT_SELECT
+    });
+
+    return response.status(200).json(events.map(serializeEvent));
+  } catch (error) {
+    return next(error);
+  }
+});
 
 eventsRouter.post("/", authenticate, requireRole("ADMIN"), async (request, response, next) => {
   const validation = validateEventInput(request.body);

@@ -1,6 +1,7 @@
 import express from "express";
 import type { ErrorRequestHandler } from "express";
 import { authRouter } from "./routes/auth.js";
+import { eventsRouter } from "./routes/events.js";
 
 const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
   if (typeof error === "object" && error !== null && "type" in error) {
@@ -26,6 +27,7 @@ export function createApp() {
   });
 
   app.use("/api/auth", authRouter);
+  app.use("/api/events", eventsRouter);
   app.use(errorHandler);
 
   return app;

@@ -17,7 +17,7 @@ added separately.
 
 ## Backend development
 
-Use Node.js 22.12 or newer.
+Use Node.js 22.12 or newer and PostgreSQL 13 or newer.
 
 ```powershell
 cd backend
@@ -35,6 +35,35 @@ npm test
 npm run test:watch
 npm run typecheck
 ```
+
+## Database
+
+The Prisma schema is in `backend/prisma/schema.prisma`. Configure three
+PostgreSQL databases in `backend/.env`: `eventhub_dev` for development,
+`eventhub_test` for tests, and `eventhub_shadow` for Prisma's development
+migration checks. Create the databases and update the example credentials before
+running migrations.
+
+```powershell
+npm run db:validate
+npm run db:generate
+npm run db:migrate:dev
+npm run db:migrate:test
+```
+
+The development and test Prisma configurations use different connection
+variables. `db:migrate:test` applies migrations only to `TEST_DATABASE_URL`;
+Vitest also maps `TEST_DATABASE_URL` to `DATABASE_URL` in the test process so
+database-backed tests cannot silently fall back to the development URL. Never
+point the test URL at a production or development database.
+
+The schema uses PostgreSQL UUIDs for IDs, exact `DECIMAL(12,2)` amounts with
+currency codes, and timezone-aware timestamps. A booking stores its own total
+and currency so later event price changes cannot alter booking history. Event
+removal is represented by `deletedAt`; booking foreign keys also restrict
+physical deletion. Passwords are represented by `passwordHash`, not plaintext.
+Database checks enforce nonnegative prices and seat counts, positive ticket
+counts, and three-letter uppercase currency codes.
 
 ## TDD approach
 
@@ -55,3 +84,6 @@ committing each small, descriptive change.
 
 AI assistance was used to initialize the project structure, configure the
 backend tooling, and create and verify the initial health-check test scaffold.
+AI assistance was also used to design the Prisma schema and migration, configure
+separate development and test database connections, and verify the database
+setup.

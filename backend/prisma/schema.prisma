@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String    @unique @db.VarChar(320)
+  passwordHash String    @db.VarChar(255)
+  role         UserRole  @default(USER)
+  bookings     Booking[]
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+}
+
+model Event {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String     @unique @db.VarChar(32)
+  name           String     @db.VarChar(200)
+  venue          String     @db.VarChar(250)
+  category       String     @db.VarChar(80)
+  startsAt       DateTime   @db.Timestamptz(3)
+  ticketPrice    Decimal    @db.Decimal(12, 2)
+  currencyCode   String     @db.VarChar(3)
+  availableSeats Int        @db.Integer
+  deletedAt      DateTime?  @db.Timestamptz(3)
+  bookings       Booking[]
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@index([startsAt])
+  @@index([deletedAt])
+}
+
+model Booking {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String        @db.Uuid
+  eventId      String        @db.Uuid
+  ticketCount  Int           @db.Integer
+  totalPrice   Decimal       @db.Decimal(12, 2)
+  currencyCode String        @db.VarChar(3)
+  bookedAt     DateTime      @default(now()) @db.Timestamptz(3)
+  status       BookingStatus @default(CONFIRMED)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  event        Event         @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, bookedAt])
+  @@index([eventId, bookedAt])
+}

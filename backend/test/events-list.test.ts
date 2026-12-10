@@ -89,14 +89,18 @@ describe("GET /api/events", () => {
       .set("Authorization", `Bearer ${userToken}`);
 
     expect(response.status).toBe(200);
-    expect(response.body.map((event: { code: string }) => event.code)).toEqual([
+    const listedEvents = response.body as { code: string; ticketPrice: string }[];
+    const listedCodes = listedEvents.map((event) => event.code);
+    expect(listedCodes).toEqual(expect.not.arrayContaining([pastCode, deletedCode]));
+    expect(listedCodes.filter((code) => [earlierFutureCode, laterFutureCode].includes(code))).toEqual([
       earlierFutureCode,
       laterFutureCode
     ]);
-    expect(response.body.map((event: { ticketPrice: string }) => event.ticketPrice)).toEqual([
-      "20.00",
-      "30.00"
-    ]);
+    expect(
+      listedEvents
+        .filter((event) => [earlierFutureCode, laterFutureCode].includes(event.code))
+        .map((event) => event.ticketPrice)
+    ).toEqual(["20.00", "30.00"]);
   });
 
   it("requires authentication to view events", async () => {

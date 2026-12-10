@@ -26,6 +26,13 @@ function validateRegistrationInput(body: unknown): ValidationResult {
     return { success: false, error: "Request body must be a JSON object." };
   }
 
+  if (Object.keys(body).some((key) => key !== "email" && key !== "password")) {
+    return {
+      success: false,
+      error: "Only email and password may be provided."
+    };
+  }
+
   if (typeof body.email !== "string") {
     return { success: false, error: "A valid email address is required." };
   }

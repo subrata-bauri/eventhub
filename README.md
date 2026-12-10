@@ -23,6 +23,8 @@ Use Node.js 22.12 or newer and PostgreSQL 13 or newer.
 cd backend
 npm install
 Copy-Item .env.example .env
+npm run db:generate
+npm run db:migrate:dev
 npm run dev
 ```
 
@@ -57,6 +59,9 @@ Vitest also maps `TEST_DATABASE_URL` to `DATABASE_URL` in the test process so
 database-backed tests cannot silently fall back to the development URL. Never
 point the test URL at a production or development database.
 
+After configuring and migrating the test database, run the suite with
+`npm test`.
+
 The schema uses PostgreSQL UUIDs for IDs, exact `DECIMAL(12,2)` amounts with
 currency codes, and timezone-aware timestamps. A booking stores its own total
 and currency so later event price changes cannot alter booking history. Event
@@ -64,6 +69,13 @@ removal is represented by `deletedAt`; booking foreign keys also restrict
 physical deletion. Passwords are represented by `passwordHash`, not plaintext.
 Database checks enforce nonnegative prices and seat counts, positive ticket
 counts, and three-letter uppercase currency codes.
+
+## User registration
+
+`POST /api/auth/register` accepts an email and password. Email addresses are
+trimmed and normalized to lowercase; passwords are hashed with Node.js
+`scrypt` before persistence and are never returned. Registration accepts only
+email and password fields and always assigns the regular-user role.
 
 ## TDD approach
 
@@ -86,4 +98,5 @@ AI assistance was used to initialize the project structure, configure the
 backend tooling, and create and verify the initial health-check test scaffold.
 AI assistance was also used to design the Prisma schema and migration, configure
 separate development and test database connections, and verify the database
-setup.
+setup. It was also used to develop and test the user-registration endpoint,
+password hashing, validation, duplicate handling, and role protection.

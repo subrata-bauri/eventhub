@@ -131,7 +131,7 @@ describe("POST /api/auth/register", () => {
     it("rejects a non-object request body", async () => {
       const response = await request(createApp())
         .post("/api/auth/register")
-        .send(null);
+        .send([]);
 
       expect(response.status).toBe(400);
       expect(response.body).toEqual({

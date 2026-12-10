@@ -11,8 +11,8 @@ current focus.
 - Database: PostgreSQL
 - Testing: Vitest, Supertest, and React Testing Library
 
-The backend currently provides a minimal Express health check so the server and
-test setup can be verified. Database schema and application features will be
+The backend provides registration and login, JWT-protected event management,
+and a minimal Express health check. Booking endpoints and the frontend will be
 added separately.
 
 ## Backend development
@@ -93,6 +93,23 @@ ignored environment file, hashes the password, and creates an `ADMIN` record.
 Keep it separate from public registration, use no default credentials, and
 restrict it to the intended development/evaluation database.
 
+## Event management
+
+All event routes require a bearer token. Any authenticated user can list
+upcoming, active events with `GET /api/events`; creating, updating, and
+archiving events requires the administrator role:
+
+- `POST /api/events` creates an event and returns `201`.
+- `PUT /api/events/:id` replaces an event's details and returns `200`.
+- `DELETE /api/events/:id` archives an event and returns `204`; bookings and
+  their historical prices remain intact.
+
+Event payloads include `code`, `name`, `venue`, `category`, `startsAt`,
+`ticketPrice`, `currencyCode`, and `availableSeats`. `startsAt` must be an
+ISO 8601 date-time with a timezone. Event codes are normalized to uppercase
+and enforced as unique by PostgreSQL. Prices are returned as decimal strings
+with two fractional digits.
+
 ## TDD approach
 
 Work on one feature at a time: write a focused test and run it to confirm it
@@ -118,3 +135,6 @@ setup. It was also used to develop and test the user-registration endpoint,
 password hashing, validation, duplicate handling, and role protection.
 AI assistance was also used to implement and test login, signed access tokens,
 and authentication and authorization middleware.
+AI assistance was also used to implement and test event creation, upcoming
+event listing, administrator updates, and archival while preserving booking
+history, including database-enforced event-code uniqueness.

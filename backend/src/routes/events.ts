@@ -22,6 +22,7 @@ const EVENT_CODE_PATTERN = /^[A-Z0-9_-]{1,32}$/;
 const ISO_DATE_TIME_PATTERN =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 const DECIMAL_PRICE_PATTERN = /^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/;
+const MAX_INTEGER_VALUE = 2_147_483_647;
 
 const EVENT_SELECT = {
   id: true,
@@ -118,7 +119,7 @@ function validateEventInput(body: unknown): EventValidationResult {
     typeof body.availableSeats !== "number" ||
     !Number.isInteger(body.availableSeats) ||
     body.availableSeats < 0 ||
-    body.availableSeats > 2_147_483_647
+    body.availableSeats > MAX_INTEGER_VALUE
   ) {
     return { success: false, error: "Available seats must be a nonnegative integer." };
   }
@@ -204,13 +205,66 @@ function parseSearchDate(value: unknown, endOfDay: boolean): SearchDateResult {
 
 export const eventsRouter = Router();
 
+eventsRouter.post("/:id/add-seats", authenticate, requireRole("ADMIN"), async (request, response, next) => {
+  const seats = isRecord(request.body) ? request.body.seats : undefined;
+  if (
+    typeof seats !== "number" ||
+    !Number.isInteger(seats) ||
+    seats < 1 ||
+    seats > MAX_INTEGER_VALUE
+  ) {
+    return response.status(400).json({ error: "Seats must be a positive whole number." });
+  }
+
+  const eventId = request.params.id;
+  if (!isUuid(eventId)) {
+    return response.status(404).json({ error: "Event not found." });
+  }
+
+  try {
+    const event = await getPrismaClient().event.update({
+      where: {
+        id: eventId,
+        deletedAt: null,
+        availableSeats: { lte: MAX_INTEGER_VALUE - seats }
+      },
+      data: { availableSeats: { increment: seats } },
+      select: EVENT_SELECT
+    });
+
+    return response.status(200).json(serializeEvent(event));
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      try {
+        const event = await getPrismaClient().event.findFirst({
+          where: { id: eventId, deletedAt: null },
+          select: { id: true }
+        });
+        if (!event) {
+          return response.status(404).json({ error: "Event not found." });
+        }
+        return response.status(409).json({
+          error: "Available seats cannot exceed the supported limit."
+        });
+      } catch (lookupError) {
+        return next(lookupError);
+      }
+    }
+
+    return next(error);
+  }
+});
+
 eventsRouter.post("/:id/book", authenticate, async (request, response, next) => {
   const tickets = isRecord(request.body) ? request.body.tickets : undefined;
   if (
     typeof tickets !== "number" ||
     !Number.isInteger(tickets) ||
     tickets < 1 ||
-    tickets > 2_147_483_647
+    tickets > MAX_INTEGER_VALUE
   ) {
     return response.status(400).json({
       error: "Ticket quantity must be a positive whole number."

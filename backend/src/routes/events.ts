@@ -137,10 +137,64 @@ function serializeEvent<T extends { ticketPrice: Prisma.Decimal }>(
   return { ...event, ticketPrice: event.ticketPrice.toFixed(2) };
 }
 
+type SearchDateResult = { success: true; date?: Date } | { success: false };
+
+function isValidDateOnly(value: string): boolean {
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function parseSearchDate(value: unknown, endOfDay: boolean): SearchDateResult {
+  if (value === undefined) {
+    return { success: true };
+  }
+  if (typeof value !== "string") {
+    return { success: false };
+  }
+
+  const trimmed = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    if (!isValidDateOnly(trimmed)) {
+      return { success: false };
+    }
+
+    const date = new Date(`${trimmed}T00:00:00.000Z`);
+    if (endOfDay) {
+      date.setUTCHours(23, 59, 59, 999);
+    }
+    return { success: true, date };
+  }
+
+  const dateTimeMatch =
+    /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(Z|[+-](\d{2}):(\d{2}))$/.exec(trimmed);
+  const datePart = dateTimeMatch?.[1];
+  if (!dateTimeMatch || !datePart || !isValidDateOnly(datePart)) {
+    return { success: false };
+  }
+
+  const [, , hour, minute, second, timezone, offsetHour, offsetMinute] = dateTimeMatch;
+  if (
+    Number(hour) > 23 ||
+    Number(minute) > 59 ||
+    Number(second) > 59 ||
+    (timezone !== "Z" &&
+      (offsetHour === undefined ||
+        offsetMinute === undefined ||
+        Number(offsetHour) > 14 ||
+        Number(offsetMinute) > 59 ||
+        (Number(offsetHour) === 14 && Number(offsetMinute) !== 0)))
+  ) {
+    return { success: false };
+  }
+
+  const date = new Date(trimmed);
+  return Number.isNaN(date.getTime()) ? { success: false } : { success: true, date };
+}
+
 export const eventsRouter = Router();
 
 eventsRouter.get("/search", authenticate, async (request, response, next) => {
-  const { name, venue, category } = request.query;
+  const { name, venue, category, startDate, endDate, minPrice, maxPrice } = request.query;
   for (const [parameter, value] of Object.entries({ name, venue, category })) {
     if (value !== undefined && (typeof value !== "string" || value.trim().length === 0)) {
       return response.status(400).json({
@@ -149,20 +203,78 @@ eventsRouter.get("/search", authenticate, async (request, response, next) => {
     }
   }
 
+  const parsedStartDate = parseSearchDate(startDate, false);
+  if (!parsedStartDate.success) {
+    return response.status(400).json({
+      error: "startDate must be a valid ISO 8601 date or date-time."
+    });
+  }
+  const parsedEndDate = parseSearchDate(endDate, true);
+  if (!parsedEndDate.success) {
+    return response.status(400).json({
+      error: "endDate must be a valid ISO 8601 date or date-time."
+    });
+  }
+  if (
+    parsedStartDate.date &&
+    parsedEndDate.date &&
+    parsedStartDate.date > parsedEndDate.date
+  ) {
+    return response.status(400).json({
+      error: "startDate must be on or before endDate."
+    });
+  }
+
+  const prices: Record<string, string> = {};
+  for (const [parameter, value] of Object.entries({ minPrice, maxPrice })) {
+    if (value === undefined) {
+      continue;
+    }
+    if (typeof value !== "string" || !DECIMAL_PRICE_PATTERN.test(value.trim())) {
+      return response.status(400).json({
+        error: `${parameter} must be a nonnegative amount with at most two decimal places.`
+      });
+    }
+    prices[parameter] = value.trim();
+  }
+  const minimumPrice = prices.minPrice;
+  const maximumPrice = prices.maxPrice;
+  if (
+    minimumPrice !== undefined &&
+    maximumPrice !== undefined &&
+    new Prisma.Decimal(minimumPrice).greaterThan(maximumPrice)
+  ) {
+    return response.status(400).json({
+      error: "minPrice must be less than or equal to maxPrice."
+    });
+  }
+
+  const where: Prisma.EventWhereInput = { deletedAt: null };
+  if (typeof name === "string") {
+    where.name = { contains: name.trim(), mode: "insensitive" };
+  }
+  if (typeof venue === "string") {
+    where.venue = { contains: venue.trim(), mode: "insensitive" };
+  }
+  if (typeof category === "string") {
+    where.category = { contains: category.trim(), mode: "insensitive" };
+  }
+  if (parsedStartDate.date || parsedEndDate.date) {
+    where.startsAt = {
+      ...(parsedStartDate.date ? { gte: parsedStartDate.date } : {}),
+      ...(parsedEndDate.date ? { lte: parsedEndDate.date } : {})
+    };
+  }
+  if (minimumPrice !== undefined || maximumPrice !== undefined) {
+    where.ticketPrice = {
+      ...(minimumPrice !== undefined ? { gte: new Prisma.Decimal(minimumPrice) } : {}),
+      ...(maximumPrice !== undefined ? { lte: new Prisma.Decimal(maximumPrice) } : {})
+    };
+  }
+
   try {
     const events = await getPrismaClient().event.findMany({
-      where: {
-        deletedAt: null,
-        ...(typeof name === "string"
-          ? { name: { contains: name.trim(), mode: "insensitive" } }
-          : {}),
-        ...(typeof venue === "string"
-          ? { venue: { contains: venue.trim(), mode: "insensitive" } }
-          : {}),
-        ...(typeof category === "string"
-          ? { category: { contains: category.trim(), mode: "insensitive" } }
-          : {})
-      },
+      where,
       orderBy: { startsAt: "asc" },
       select: EVENT_SELECT
     });

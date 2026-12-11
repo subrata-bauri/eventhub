@@ -145,4 +145,77 @@ describe("GET /api/events/search", () => {
     expect(response.body.map((event: { code: string }) => event.code)).toContain(matchingCode);
     expect(response.body.map((event: { code: string }) => event.code)).not.toContain(otherCode);
   });
+
+  it("includes the full date range and excludes events outside it", async () => {
+    const suffix = randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
+    const firstCode = `SRCH-${suffix}`;
+    const secondCode = `SRCH-${randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
+    const outsideCode = `SRCH-${randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
+    eventCodes.push(firstCode, secondCode, outsideCode);
+    await testPrisma.event.createMany({
+      data: [
+        {
+          code: firstCode,
+          name: "Date Range Event",
+          venue: "Hall A",
+          category: "Music",
+          startsAt: new Date("2032-06-15T00:00:00.000Z"),
+          ticketPrice: "45.00",
+          currencyCode: "USD",
+          availableSeats: 150
+        },
+        {
+          code: secondCode,
+          name: "Date Range Event",
+          venue: "Hall B",
+          category: "Music",
+          startsAt: new Date("2032-06-15T23:59:59.999Z"),
+          ticketPrice: "45.00",
+          currencyCode: "USD",
+          availableSeats: 150
+        },
+        {
+          code: outsideCode,
+          name: "Outside Date Range Event",
+          venue: "Hall C",
+          category: "Music",
+          startsAt: new Date("2032-06-16T00:00:00.000Z"),
+          ticketPrice: "45.00",
+          currencyCode: "USD",
+          availableSeats: 150
+        }
+      ]
+    });
+
+    const response = await request(createApp())
+      .get("/api/events/search")
+      .query({ startDate: "2032-06-15", endDate: "2032-06-15" })
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.status).toBe(200);
+    const matchingCodes = response.body.map((event: { code: string }) => event.code);
+    expect(matchingCodes).toContain(firstCode);
+    expect(matchingCodes).toContain(secondCode);
+    expect(matchingCodes).not.toContain(outsideCode);
+  });
+
+  it("rejects invalid date filters", async () => {
+    const response = await request(createApp())
+      .get("/api/events/search")
+      .query({ startDate: "not-a-date" })
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: "startDate must be a valid ISO 8601 date or date-time." });
+  });
+
+  it("rejects a start date later than the end date", async () => {
+    const response = await request(createApp())
+      .get("/api/events/search")
+      .query({ startDate: "2032-06-16", endDate: "2032-06-15" })
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: "startDate must be on or before endDate." });
+  });
 });

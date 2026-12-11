@@ -238,7 +238,7 @@ describe("Administrator event management", () => {
     const user = userEvent.setup();
     await openAdminPage(user);
     await user.click(screen.getByRole("button", { name: "Add seats for Summer Music Fest" }));
-    await user.type(screen.getByLabelText("Seats to add"), "25");
+    await user.type(screen.getByLabelText("Seats to add for Summer Music Fest"), "25");
     fetchMock
       .mockResolvedValueOnce(jsonResponse({ ...event, availableSeats: 105 }))
       .mockResolvedValueOnce(jsonResponse([{ ...event, availableSeats: 105 }]));

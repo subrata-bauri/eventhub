@@ -33,6 +33,11 @@ export function AppHeader() {
           <NavLink to="/app/bookings" className={navigationClass}>
             My bookings
           </NavLink>
+          {session?.user.role === "ADMIN" && (
+            <NavLink to="/app/admin" className={navigationClass}>
+              Manage events
+            </NavLink>
+          )}
         </nav>
 
         <div className="flex items-center gap-3 sm:gap-4">

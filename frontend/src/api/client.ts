@@ -35,6 +35,10 @@ export async function apiRequest<T>(
     throw new ApiError("Unable to connect to EventHub. Please try again.", 0);
   }
 
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
   let payload: unknown;
   try {
     payload = await response.json();

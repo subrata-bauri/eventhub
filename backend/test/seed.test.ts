@@ -1,6 +1,8 @@
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import request from "supertest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { verifyPassword } from "../src/password.js";
 import { seedDemoData } from "../src/seed-data.js";
+import { createApp } from "../src/app.js";
 import { testPrisma } from "./database.js";
 
 const demoEmails = [
@@ -30,14 +32,17 @@ const demoCodes = [
   "EH26-TECH"
 ];
 
-describe("demo data seeding", () => {
-  afterEach(async () => {
-    await testPrisma.booking.deleteMany({
-      where: { event: { code: { in: demoCodes } } }
-    });
-    await testPrisma.event.deleteMany({ where: { code: { in: demoCodes } } });
-    await testPrisma.user.deleteMany({ where: { email: { in: demoEmails } } });
+async function removeDemoData() {
+  await testPrisma.booking.deleteMany({
+    where: { event: { code: { in: demoCodes } } }
   });
+  await testPrisma.event.deleteMany({ where: { code: { in: demoCodes } } });
+  await testPrisma.user.deleteMany({ where: { email: { in: demoEmails } } });
+}
+
+describe("demo data seeding", () => {
+  beforeEach(removeDemoData);
+  afterEach(removeDemoData);
 
   afterAll(async () => {
     await testPrisma.$disconnect();
@@ -70,6 +75,16 @@ describe("demo data seeding", () => {
     expect(await verifyPassword("Admin123", admin?.passwordHash ?? null)).toBe(true);
     expect(await verifyPassword("User123", user?.passwordHash ?? null)).toBe(true);
     expect(admin?.passwordHash).not.toBe("Admin123");
+    const adminLogin = await request(createApp())
+      .post("/api/auth/login")
+      .send({ email: "admin@eventhub.com", password: "Admin123" });
+    const userLogin = await request(createApp())
+      .post("/api/auth/login")
+      .send({ email: "user@eventhub.com", password: "User123" });
+    expect(adminLogin.status).toBe(200);
+    expect(adminLogin.body.user.role).toBe("ADMIN");
+    expect(userLogin.status).toBe(200);
+    expect(userLogin.body.user.role).toBe("USER");
     expect(soldOutEvent?.availableSeats).toBe(0);
     expect(pastEvent?.startsAt.getTime()).toBeLessThan(Date.now());
 

@@ -1,3 +1,4 @@
+import { Prisma } from "./generated/prisma/client.js";
 import type { PrismaClient } from "./generated/prisma/client.js";
 import { hashPassword } from "./password.js";
 
@@ -443,7 +444,9 @@ export async function seedDemoData(prisma: PrismaClient): Promise<void> {
       userId: user.id,
       eventId: event.id,
       ticketCount: booking.ticketCount,
-      totalPrice: (Number(booking.unitPrice) * booking.ticketCount).toFixed(2),
+      totalPrice: new Prisma.Decimal(booking.unitPrice)
+        .mul(booking.ticketCount)
+        .toFixed(2),
       currencyCode: "USD",
       bookedAt: new Date(booking.bookedAt),
       status: booking.status

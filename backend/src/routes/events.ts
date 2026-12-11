@@ -37,6 +37,17 @@ const EVENT_SELECT = {
   updatedAt: true
 } satisfies Prisma.EventSelect;
 
+const BOOKING_SELECT = {
+  id: true,
+  userId: true,
+  eventId: true,
+  ticketCount: true,
+  totalPrice: true,
+  currencyCode: true,
+  bookedAt: true,
+  status: true
+} satisfies Prisma.BookingSelect;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -192,6 +203,92 @@ function parseSearchDate(value: unknown, endOfDay: boolean): SearchDateResult {
 }
 
 export const eventsRouter = Router();
+
+eventsRouter.post("/:id/book", authenticate, async (request, response, next) => {
+  const tickets = isRecord(request.body) ? request.body.tickets : undefined;
+  if (
+    typeof tickets !== "number" ||
+    !Number.isInteger(tickets) ||
+    tickets < 1 ||
+    tickets > 2_147_483_647
+  ) {
+    return response.status(400).json({
+      error: "Ticket quantity must be a positive whole number."
+    });
+  }
+  if (!request.auth) {
+    return response.status(401).json({ error: "Authentication token is required." });
+  }
+  const userId = request.auth.userId;
+
+  const eventId = request.params.id;
+  if (!isUuid(eventId)) {
+    return response.status(404).json({ error: "Event not found." });
+  }
+
+  try {
+    const now = new Date();
+    const result = await getPrismaClient().$transaction(async (transaction) => {
+      const seatUpdate = await transaction.event.updateMany({
+        where: {
+          id: eventId,
+          deletedAt: null,
+          startsAt: { gt: now },
+          availableSeats: { gte: tickets }
+        },
+        data: { availableSeats: { decrement: tickets } }
+      });
+
+      if (seatUpdate.count === 0) {
+        const event = await transaction.event.findFirst({
+          where: { id: eventId, deletedAt: null },
+          select: { startsAt: true, availableSeats: true }
+        });
+        if (!event) {
+          return { error: "NOT_FOUND" as const };
+        }
+        if (event.startsAt <= now) {
+          return { error: "EVENT_STARTED" as const };
+        }
+        return { error: "INSUFFICIENT_SEATS" as const };
+      }
+
+      const event = await transaction.event.findUniqueOrThrow({
+        where: { id: eventId },
+        select: { ticketPrice: true, currencyCode: true }
+      });
+      const booking = await transaction.booking.create({
+        data: {
+          userId,
+          eventId,
+          ticketCount: tickets,
+          totalPrice: event.ticketPrice.mul(tickets),
+          currencyCode: event.currencyCode
+        },
+        select: BOOKING_SELECT
+      });
+
+      return { booking };
+    });
+
+    if ("error" in result) {
+      if (result.error === "NOT_FOUND") {
+        return response.status(404).json({ error: "Event not found." });
+      }
+      if (result.error === "EVENT_STARTED") {
+        return response.status(400).json({ error: "This event has already started." });
+      }
+      return response.status(409).json({ error: "Not enough seats are available." });
+    }
+
+    return response.status(201).json({
+      ...result.booking,
+      totalPrice: result.booking.totalPrice.toFixed(2)
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
 
 eventsRouter.get("/search", authenticate, async (request, response, next) => {
   const { name, venue, category, startDate, endDate, minPrice, maxPrice } = request.query;

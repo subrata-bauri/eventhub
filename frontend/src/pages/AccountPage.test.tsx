@@ -71,6 +71,15 @@ describe("Event dashboard", () => {
     expect(screen.getByText("JAZZ-2027")).toBeInTheDocument();
     expect(screen.getByText("Skyline Hall")).toBeInTheDocument();
     expect(screen.getByText("Concert")).toBeInTheDocument();
+    const formattedStart = new Intl.DateTimeFormat(undefined, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit"
+    }).format(new Date(event.startsAt));
+    expect(screen.getByText(formattedStart)).toBeInTheDocument();
     expect(screen.getByText("$40.00")).toBeInTheDocument();
     expect(screen.getByText("18 available")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenNthCalledWith(

@@ -70,7 +70,7 @@ describe("EventHub authentication", () => {
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(await screen.findByRole("heading", { name: "Find your next event" })).toBeInTheDocument();
-    expect(screen.getByText("alex@example.com")).toBeInTheDocument();
+    expect(screen.getAllByText("alex@example.com")).toHaveLength(2);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/login",
       expect.objectContaining({
@@ -94,6 +94,7 @@ describe("EventHub authentication", () => {
           user: { id: "user-1", email: "alex@example.com", role: "USER" }
         })
       )
+      .mockResolvedValueOnce(jsonResponse([]))
       .mockResolvedValueOnce(jsonResponse([]));
     const user = userEvent.setup();
     renderApp("/login", <AuthenticatedRequestProbe />);
@@ -104,8 +105,8 @@ describe("EventHub authentication", () => {
     await screen.findByRole("heading", { name: "Find your next event" });
     await user.click(screen.getByRole("button", { name: "Load protected data" }));
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    const requestHeaders = new Headers(fetchMock.mock.calls[1]?.[1]?.headers);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    const requestHeaders = new Headers(fetchMock.mock.calls[2]?.[1]?.headers);
     expect(requestHeaders.get("Authorization")).toBe("Bearer test-access-token");
   });
 

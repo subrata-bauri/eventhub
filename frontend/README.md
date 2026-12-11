@@ -1,8 +1,8 @@
 # EventHub frontend
 
 The frontend is a React and TypeScript single-page application built with Vite
-and Tailwind CSS. Its current scope is registration, login and protected
-navigation.
+and Tailwind CSS. It provides registration and login, protected navigation,
+event discovery and search, and ticket booking.
 
 Start the backend on port `3000`, then run:
 

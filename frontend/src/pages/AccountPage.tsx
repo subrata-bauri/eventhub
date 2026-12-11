@@ -1,5 +1,6 @@
-import { LogOut, Search, Sparkles, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { AppHeader } from "../components/AppHeader";
 import { EventCard } from "../components/EventCard";
 import { getEventsPath, type EventFilters, type EventSummary } from "../api/events";
 import { useAuth } from "../auth/useAuth";
@@ -21,7 +22,7 @@ function errorMessage(error: unknown): string {
 }
 
 export function AccountPage() {
-  const { session, logout, request } = useAuth();
+  const { session, request } = useAuth();
   const [events, setEvents] = useState<EventSummary[]>([]);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [activeFilters, setActiveFilters] = useState(EMPTY_FILTERS);
@@ -135,27 +136,7 @@ export function AccountPage() {
 
   return (
     <main className="min-h-screen bg-[#f7f8fc]">
-      <header className="border-b border-slate-200/80 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-          <span className="inline-flex items-center gap-3 font-bold tracking-tight text-slate-900">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white">
-              <Sparkles aria-hidden="true" className="h-5 w-5" />
-            </span>
-            eventhub
-          </span>
-          <div className="flex items-center gap-4">
-            <span className="hidden text-sm text-slate-600 sm:inline">{session?.user.email}</span>
-            <button
-              type="button"
-              onClick={logout}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-500"
-            >
-              <LogOut aria-hidden="true" className="h-4 w-4" />
-              Sign out
-            </button>
-          </div>
-        </div>
-      </header>
+      <AppHeader />
       <div className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
         <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#111936] via-[#24265b] to-[#5141a4] px-6 py-9 text-white shadow-lg shadow-indigo-950/10 sm:px-10 sm:py-12">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-200">

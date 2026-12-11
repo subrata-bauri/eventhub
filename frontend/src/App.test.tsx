@@ -69,7 +69,7 @@ describe("EventHub authentication", () => {
     await user.type(screen.getByLabelText("Password"), "correct horse battery staple");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
-    expect(await screen.findByRole("heading", { name: "You're signed in." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Find your next event" })).toBeInTheDocument();
     expect(screen.getByText("alex@example.com")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/login",
@@ -101,7 +101,7 @@ describe("EventHub authentication", () => {
     await user.type(screen.getByLabelText("Email address"), "alex@example.com");
     await user.type(screen.getByLabelText("Password"), "correct horse battery staple");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
-    await screen.findByRole("heading", { name: "You're signed in." });
+    await screen.findByRole("heading", { name: "Find your next event" });
     await user.click(screen.getByRole("button", { name: "Load protected data" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
@@ -145,7 +145,7 @@ describe("EventHub authentication", () => {
         user: { id: "user-1", email: "alex@example.com", role: "USER" }
       })
     );
-    await screen.findByRole("heading", { name: "You're signed in." });
+    await screen.findByRole("heading", { name: "Find your next event" });
   });
 
   it("validates registration fields before making a backend request", async () => {
@@ -244,7 +244,7 @@ describe("EventHub authentication", () => {
     await user.type(screen.getByLabelText("Email address"), "alex@example.com");
     await user.type(screen.getByLabelText("Password"), "correct horse battery staple");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
-    await screen.findByRole("heading", { name: "You're signed in." });
+    await screen.findByRole("heading", { name: "Find your next event" });
     await user.click(screen.getByRole("button", { name: "Sign out" }));
 
     expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();

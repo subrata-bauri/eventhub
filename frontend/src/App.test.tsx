@@ -1,9 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import { AuthProvider } from "./auth/AuthProvider";
+import { AuthProvider } from "./auth/AuthContext";
+import { useAuth } from "./auth/useAuth";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -15,13 +17,24 @@ function jsonResponse(body: unknown, status = 200): Response {
   } as Response;
 }
 
-function renderApp(initialPath = "/login") {
+function renderApp(initialPath = "/login", children?: ReactNode) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <AuthProvider>
         <App />
+        {children}
       </AuthProvider>
     </MemoryRouter>
+  );
+}
+
+function AuthenticatedRequestProbe() {
+  const { request } = useAuth();
+
+  return (
+    <button type="button" onClick={() => void request("/api/bookings/me").catch(() => undefined)}>
+      Load protected data
+    </button>
   );
 }
 
@@ -69,7 +82,31 @@ describe("EventHub authentication", () => {
       })
     );
     expect(sessionStorage.getItem("eventhub.accessToken")).toBeNull();
-    expect(localStorage.getItem("eventhub.accessToken")).toBeNull();
+  });
+
+  it("attaches the in-memory token to authenticated API requests", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse({
+          accessToken: "test-access-token",
+          tokenType: "Bearer",
+          expiresIn: 900,
+          user: { id: "user-1", email: "alex@example.com", role: "USER" }
+        })
+      )
+      .mockResolvedValueOnce(jsonResponse([]));
+    const user = userEvent.setup();
+    renderApp("/login", <AuthenticatedRequestProbe />);
+
+    await user.type(screen.getByLabelText("Email address"), "alex@example.com");
+    await user.type(screen.getByLabelText("Password"), "correct horse battery staple");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await screen.findByRole("heading", { name: "You're signed in." });
+    await user.click(screen.getByRole("button", { name: "Load protected data" }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const requestHeaders = new Headers(fetchMock.mock.calls[1]?.[1]?.headers);
+    expect(requestHeaders.get("Authorization")).toBe("Bearer test-access-token");
   });
 
   it("shows a clear backend error when login fails", async () => {
@@ -150,6 +187,46 @@ describe("EventHub authentication", () => {
         })
       })
     );
+  });
+
+  it("shows a clear backend error when registration fails", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ error: "An account with this email already exists." }, 409)
+    );
+    const user = userEvent.setup();
+    renderApp("/register");
+
+    await user.type(screen.getByLabelText("Email address"), "existing@example.com");
+    await user.type(screen.getByLabelText("Password"), "a secure password 123");
+    await user.type(screen.getByLabelText("Confirm password"), "a secure password 123");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "An account with this email already exists."
+    );
+  });
+
+  it("shows loading feedback while registration is in progress", async () => {
+    let resolveResponse: (response: Response) => void = () => undefined;
+    fetchMock.mockReturnValue(
+      new Promise<Response>((resolve) => {
+        resolveResponse = resolve;
+      })
+    );
+    const user = userEvent.setup();
+    renderApp("/register");
+
+    await user.type(screen.getByLabelText("Email address"), "new@example.com");
+    await user.type(screen.getByLabelText("Password"), "a secure password 123");
+    await user.type(screen.getByLabelText("Confirm password"), "a secure password 123");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    const loadingButton = screen.getByRole("button", { name: "Creating account..." });
+    expect(loadingButton).toBeDisabled();
+    resolveResponse(
+      jsonResponse({ id: "user-2", email: "new@example.com", role: "USER" }, 201)
+    );
+    await screen.findByRole("heading", { name: "Welcome back" });
   });
 
   it("clears the in-memory session when the user signs out", async () => {

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AppHeader } from "../components/AppHeader";
 import { AdminEventCard } from "../components/AdminEventCard";
 import { EventForm, type EventFormValues } from "../components/EventForm";
+import { Modal } from "../components/Modal";
 import type { EventSummary } from "../api/events";
 import { useAuth } from "../auth/useAuth";
 
@@ -81,6 +82,14 @@ export function AdminEventsPage() {
     setFormError("");
     setSuccessMessage("");
     setEditor({ type: "edit", event });
+  }
+
+  function closeEditor() {
+    if (isSaving) {
+      return;
+    }
+    setEditor(null);
+    setFormError("");
   }
 
   async function saveEvent(values: EventFormValues) {
@@ -229,19 +238,21 @@ export function AdminEventsPage() {
             </div>
           )}
           {editor && (
-            <div className="mb-6">
+            <Modal
+              title={editor.type === "edit" ? "Edit event details" : "Create an event"}
+              description="Enter the event details shown to customers."
+              closeDisabled={isSaving}
+              onClose={closeEditor}
+            >
               <EventForm
                 key={editor.type === "edit" ? editor.event.id : "new-event"}
                 event={editor.type === "edit" ? editor.event : undefined}
                 error={formError}
                 isSaving={isSaving}
                 onSave={saveEvent}
-                onCancel={() => {
-                  setEditor(null);
-                  setFormError("");
-                }}
+                onCancel={closeEditor}
               />
-            </div>
+            </Modal>
           )}
           {isLoading && (
             <p role="status" className="mb-5 text-sm text-slate-500">

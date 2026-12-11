@@ -79,6 +79,7 @@ async function openAdminPage(
 
 async function openCreateForm(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Add event" }));
+  await screen.findByRole("dialog", { name: "Create an event" });
 }
 
 async function fillEventForm(
@@ -164,9 +165,10 @@ describe("Administrator event management", () => {
       .mockResolvedValueOnce(jsonResponse(createdEvent, 201))
       .mockResolvedValueOnce(jsonResponse([event, createdEvent]));
 
-    await user.click(screen.getByRole("button", { name: "Create event" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Event created successfully.");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("article", { name: "New Summer Show" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenNthCalledWith(
       4,
@@ -203,11 +205,13 @@ describe("Administrator event management", () => {
       jsonResponse({ error: "An event with this code already exists." }, 409)
     );
 
-    await user.click(screen.getByRole("button", { name: "Create event" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "An event with this code already exists."
     );
+    expect(screen.getByRole("dialog", { name: "Create an event" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Event name")).toHaveValue("Duplicate Code Event");
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
@@ -215,15 +219,31 @@ describe("Administrator event management", () => {
     const user = userEvent.setup();
     await openAdminPage(user);
     await user.click(screen.getByRole("button", { name: "Edit Summer Music Fest" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit event details" });
+    expect(within(dialog).getByLabelText("Event code")).toHaveValue("SUMMER-27");
+    expect(within(dialog).getByLabelText("Event name")).toHaveValue("Summer Music Fest");
+    expect(within(dialog).getByLabelText("Venue")).toHaveValue("Riverside Park");
+    expect(within(dialog).getByLabelText("Category")).toHaveValue("Music");
+    const startsAt = new Date(event.startsAt);
+    const expectedDateTime = `${startsAt.getFullYear()}-${String(
+      startsAt.getMonth() + 1
+    ).padStart(2, "0")}-${String(startsAt.getDate()).padStart(2, "0")}T${String(
+      startsAt.getHours()
+    ).padStart(2, "0")}:${String(startsAt.getMinutes()).padStart(2, "0")}`;
+    expect(within(dialog).getByLabelText("Date and time")).toHaveValue(expectedDateTime);
+    expect(within(dialog).getByLabelText("Ticket price")).toHaveValue(35);
+    expect(within(dialog).getByLabelText("Currency code")).toHaveValue("USD");
+    expect(within(dialog).getByLabelText("Available seats")).toHaveValue(80);
     await user.clear(screen.getByLabelText("Event name"));
     await user.type(screen.getByLabelText("Event name"), "Summer Music Festival");
     fetchMock
       .mockResolvedValueOnce(jsonResponse({ ...event, name: "Summer Music Festival" }))
       .mockResolvedValueOnce(jsonResponse([{ ...event, name: "Summer Music Festival" }]));
 
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Event updated successfully.");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenNthCalledWith(
       4,
       "/api/events/event-1",
@@ -232,6 +252,26 @@ describe("Administrator event management", () => {
         body: expect.stringContaining('"name":"Summer Music Festival"')
       })
     );
+  });
+
+  it("closes the create dialog using Cancel or the close button", async () => {
+    const user = userEvent.setup();
+    await openAdminPage(user);
+    await openCreateForm(user);
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await openCreateForm(user);
+    await user.click(screen.getByRole("button", { name: "Close dialog" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await openCreateForm(user);
+    fireEvent(
+      screen.getByRole("dialog"),
+      new Event("cancel", { cancelable: true })
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("adds seats using the existing endpoint and refreshes the event", async () => {

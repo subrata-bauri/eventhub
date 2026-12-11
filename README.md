@@ -135,6 +135,21 @@ addition atomically and rejects changes that would exceed the supported
 integer seat-count limit; invalid requests and missing events do not change the
 stored count.
 
+## User bookings
+
+Both booking endpoints require authentication:
+
+- `GET /api/bookings/me` returns only the logged-in user's bookings, including
+  their stored total, status, booking time, and event details.
+- `POST /api/bookings/:id/cancel` cancels the caller's confirmed booking before
+  its event starts. The booking remains in the database with `CANCELLED`
+  status, and its tickets are returned to the event's available seats.
+
+Cancellation changes the booking status and restores seats in one transaction.
+The status update is conditional on the booking still being confirmed and the
+event not having started, so concurrent or repeated requests cannot restore
+the same tickets more than once. A different user cannot cancel the booking.
+
 ## TDD approach
 
 Work on one feature at a time: write a focused test and run it to confirm it
@@ -171,3 +186,6 @@ seat updates, stored booking totals, validation, and concurrent booking safety.
 AI assistance was also used to implement and test administrator-only seat
 additions, validation, missing-event handling, and seat-count overflow
 protection.
+AI assistance was also used to implement and test user-scoped booking history
+and transactional cancellation, including ownership, event-start, repeat
+cancellation, and concurrent-request checks.

@@ -2,7 +2,8 @@
 
 The frontend is a React and TypeScript single-page application built with Vite
 and Tailwind CSS. It provides registration and login, protected navigation,
-event discovery and search, and ticket booking.
+event discovery and search, ticket booking, and booking history with
+cancellation.
 
 Start the backend on port `3000`, then run:
 

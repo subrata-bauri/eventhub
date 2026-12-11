@@ -22,8 +22,8 @@ function validateLogin(email: string, password: string): LoginErrors {
   if (!EMAIL_PATTERN.test(email.trim())) {
     errors.email = "Enter a valid email address.";
   }
-  if (password.trim().length < 12) {
-    errors.password = "Use at least 12 characters for your password.";
+  if (password.length === 0) {
+    errors.password = "Enter your password.";
   } else if (password.length > 128) {
     errors.password = "Password must be no more than 128 characters.";
   }

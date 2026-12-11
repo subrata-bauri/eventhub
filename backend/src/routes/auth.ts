@@ -60,6 +60,29 @@ function validateRegistrationInput(body: unknown): ValidationResult {
   return { success: true, input: { email, password: body.password } };
 }
 
+function validateLoginInput(body: unknown): ValidationResult {
+  if (
+    !isRecord(body) ||
+    Object.keys(body).some((key) => key !== "email" && key !== "password") ||
+    typeof body.email !== "string" ||
+    typeof body.password !== "string"
+  ) {
+    return { success: false, error: "Email and password are required." };
+  }
+
+  const email = body.email.trim().toLowerCase();
+  if (
+    email.length > MAX_EMAIL_LENGTH ||
+    !EMAIL_PATTERN.test(email) ||
+    body.password.length === 0 ||
+    body.password.length > MAX_PASSWORD_LENGTH
+  ) {
+    return { success: false, error: "Email and password are required." };
+  }
+
+  return { success: true, input: { email, password: body.password } };
+}
+
 export const authRouter = Router();
 
 authRouter.post("/register", async (request, response, next) => {
@@ -98,7 +121,7 @@ authRouter.post("/register", async (request, response, next) => {
 });
 
 authRouter.post("/login", async (request, response, next) => {
-  const validation = validateRegistrationInput(request.body);
+  const validation = validateLoginInput(request.body);
   if (!validation.success) {
     return response.status(400).json({
       error: "Email and password are required."

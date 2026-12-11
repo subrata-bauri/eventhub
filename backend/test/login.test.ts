@@ -7,6 +7,7 @@ import { createApp } from "../src/app.js";
 
 describe("POST /api/auth/login", () => {
   const email = "login@example.com";
+  const shortPasswordEmail = "short-password-login@example.com";
   const password = "correct-horse-battery";
   const secret = process.env.JWT_SECRET;
 
@@ -16,6 +17,7 @@ describe("POST /api/auth/login", () => {
 
   beforeEach(async () => {
     await testPrisma.user.deleteMany({ where: { email } });
+    await testPrisma.user.deleteMany({ where: { email: shortPasswordEmail } });
     await testPrisma.user.create({
       data: {
         email,
@@ -25,7 +27,9 @@ describe("POST /api/auth/login", () => {
   });
 
   afterEach(async () => {
-    await testPrisma.user.deleteMany({ where: { email } });
+    await testPrisma.user.deleteMany({
+      where: { email: { in: [email, shortPasswordEmail] } }
+    });
   });
 
   afterAll(async () => {
@@ -66,22 +70,19 @@ describe("POST /api/auth/login", () => {
   });
 
   it("authenticates an existing account with a password shorter than the registration minimum", async () => {
-    const demoEmail = "short-password-login@example.com";
     await testPrisma.user.create({
       data: {
-        email: demoEmail,
+        email: shortPasswordEmail,
         passwordHash: await hashPassword("User123")
       }
     });
 
     const response = await request(createApp())
       .post("/api/auth/login")
-      .send({ email: demoEmail, password: "User123" });
+      .send({ email: shortPasswordEmail, password: "User123" });
 
     expect(response.status).toBe(200);
-    expect(response.body.user.email).toBe(demoEmail);
-
-    await testPrisma.user.delete({ where: { email: demoEmail } });
+    expect(response.body.user.email).toBe(shortPasswordEmail);
   });
 
   it.each([

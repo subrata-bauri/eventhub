@@ -65,4 +65,44 @@ describe("GET /api/events/search", () => {
     expect(response.body.map((event: { code: string }) => event.code)).toContain(matchingCode);
     expect(response.body.map((event: { code: string }) => event.code)).not.toContain(otherCode);
   });
+
+  it("finds events by a case-insensitive partial venue", async () => {
+    const suffix = randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
+    const matchingCode = `SRCH-${suffix}`;
+    const otherCode = `SRCH-${randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
+    eventCodes.push(matchingCode, otherCode);
+    await testPrisma.event.createMany({
+      data: [
+        {
+          code: matchingCode,
+          name: "Evening Performance",
+          venue: `Grand Opera House ${suffix}`,
+          category: "Theatre",
+          startsAt: new Date("2032-06-15T19:00:00.000Z"),
+          ticketPrice: "45.00",
+          currencyCode: "USD",
+          availableSeats: 150
+        },
+        {
+          code: otherCode,
+          name: "Outdoor Festival",
+          venue: `Riverside Park ${suffix}`,
+          category: "Music",
+          startsAt: new Date("2032-06-16T19:00:00.000Z"),
+          ticketPrice: "30.00",
+          currencyCode: "USD",
+          availableSeats: 80
+        }
+      ]
+    });
+
+    const response = await request(createApp())
+      .get("/api/events/search")
+      .query({ venue: "opera house" })
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.map((event: { code: string }) => event.code)).toContain(matchingCode);
+    expect(response.body.map((event: { code: string }) => event.code)).not.toContain(otherCode);
+  });
 });

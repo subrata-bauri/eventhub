@@ -26,7 +26,8 @@ const event = {
   startsAt: "2027-07-14T18:30:00.000Z",
   ticketPrice: "35.00",
   currencyCode: "USD",
-  availableSeats: 80
+  availableSeats: 80,
+  imageUrl: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a"
 };
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -132,17 +133,50 @@ describe("Administrator event management", () => {
     expect(screen.queryByRole("heading", { name: "Manage events" })).not.toBeInTheDocument();
   });
 
-  it("lets administrators view existing events through the existing search endpoint", async () => {
+  it("shows event rows and calculated event management KPIs", async () => {
     const user = userEvent.setup();
     await openAdminPage(user);
 
-    expect(screen.getByRole("article", { name: "Summer Music Fest" })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Event management" })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /SUMMER-27.*Summer Music Fest/ })).toBeInTheDocument();
+    expect(screen.getByText("Total Events")).toBeInTheDocument();
+    expect(screen.getByText("Upcoming Events")).toBeInTheDocument();
+    expect(screen.getByText("Available Seats")).toBeInTheDocument();
+    expect(screen.getByText("Sold-Out Upcoming Events")).toBeInTheDocument();
+    expect(screen.getByText("1", { selector: "dd" })).toBeInTheDocument();
+    expect(screen.getByText("80", { selector: "dd" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenNthCalledWith(
       3,
       "/api/events/search",
       expect.objectContaining({ headers: expect.any(Headers) })
     );
     expect(screen.getByRole("button", { name: "Add event" })).toBeInTheDocument();
+  });
+
+  it("previews and submits an event image URL in the create modal", async () => {
+    const user = userEvent.setup();
+    await openAdminPage(user);
+    await openCreateForm(user);
+    await fillEventForm(user);
+    const imageUrl = "https://images.unsplash.com/photo-1506157786151-b8491531f063";
+    await user.type(screen.getByLabelText("Image URL"), imageUrl);
+
+    expect(screen.getByRole("img", { name: "Event image preview" })).toHaveAttribute(
+      "src",
+      imageUrl
+    );
+
+    const createdEvent = { ...event, id: "event-2", code: "NEW-27", imageUrl };
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(createdEvent, 201))
+      .mockResolvedValueOnce(jsonResponse([event, createdEvent]));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await screen.findByRole("status");
+    const payload = JSON.parse(String(fetchMock.mock.calls[3]?.[1]?.body)) as {
+      imageUrl: string;
+    };
+    expect(payload.imageUrl).toBe(imageUrl);
   });
 
   it("creates an event with validated details and refreshes the list", async () => {
@@ -300,9 +334,9 @@ describe("Administrator event management", () => {
   it("requires confirmation before deleting an event", async () => {
     const user = userEvent.setup();
     await openAdminPage(user);
-    const card = screen.getByRole("article", { name: "Summer Music Fest" });
+    const row = screen.getByRole("row", { name: /SUMMER-27.*Summer Music Fest/ });
 
-    await user.click(within(card).getByRole("button", { name: "Delete Summer Music Fest" }));
+    await user.click(within(row).getByRole("button", { name: "Delete Summer Music Fest" }));
 
     expect(screen.getByText("Delete Summer Music Fest?")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Confirm deletion" })).toBeInTheDocument();

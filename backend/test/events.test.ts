@@ -14,6 +14,7 @@ type EventInput = {
   ticketPrice: number | string;
   currencyCode: string;
   availableSeats: number;
+  imageUrl?: string;
 };
 
 function makeEvent(overrides: Partial<EventInput> = {}): EventInput {
@@ -26,6 +27,7 @@ function makeEvent(overrides: Partial<EventInput> = {}): EventInput {
     ticketPrice: "49.99",
     currencyCode: "USD",
     availableSeats: 75,
+    imageUrl: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a",
     ...overrides
   };
 }
@@ -71,6 +73,19 @@ describe("POST /api/events", () => {
 
     const savedEvent = await testPrisma.event.findUnique({
       where: { code: event.code }
+    });
+
+    it("rejects an invalid event image URL", async () => {
+      const event = makeEvent({ imageUrl: "javascript:alert(1)" });
+      eventCodes.add(event.code);
+
+      const response = await request(createApp())
+        .post("/api/events")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send(event);
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: "Image URL must use HTTP or HTTPS." });
     });
     expect(savedEvent).not.toBeNull();
   });

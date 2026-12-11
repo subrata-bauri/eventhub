@@ -73,21 +73,6 @@ describe("PUT /api/events/:id", () => {
       availableSeats: 25
     });
 
-    it("updates and returns the event image URL", async () => {
-      const existing = await createExistingEvent();
-      const imageUrl = "https://images.unsplash.com/photo-1506157786151-b8491531f063";
-
-      const response = await request(createApp())
-        .put(`/api/events/${existing.id}`)
-        .set("Authorization", `Bearer ${adminToken}`)
-        .send(makeEvent({ code: existing.code, imageUrl }));
-
-      expect(response.status).toBe(200);
-      expect(response.body.imageUrl).toBe(imageUrl);
-      const savedEvent = await testPrisma.event.findUnique({ where: { id: existing.id } });
-      expect(savedEvent?.imageUrl).toBe(imageUrl);
-    });
-
     const response = await request(createApp())
       .put(`/api/events/${existing.id}`)
       .set("Authorization", `Bearer ${adminToken}`)
@@ -102,6 +87,21 @@ describe("PUT /api/events/:id", () => {
 
     const savedEvent = await testPrisma.event.findUnique({ where: { id: existing.id } });
     expect(savedEvent?.name).toBe("Updated Event");
+  });
+
+  it("updates and returns the event image URL", async () => {
+    const existing = await createExistingEvent();
+    const imageUrl = "https://images.unsplash.com/photo-1506157786151-b8491531f063";
+
+    const response = await request(createApp())
+      .put(`/api/events/${existing.id}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send(makeEvent({ code: existing.code, imageUrl }));
+
+    expect(response.status).toBe(200);
+    expect(response.body.imageUrl).toBe(imageUrl);
+    const savedEvent = await testPrisma.event.findUnique({ where: { id: existing.id } });
+    expect(savedEvent?.imageUrl).toBe(imageUrl);
   });
 
   it("requires authentication", async () => {

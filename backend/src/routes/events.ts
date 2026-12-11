@@ -8,6 +8,7 @@ type EventInput = {
   name: string;
   venue: string;
   category: string;
+  imageUrl: string | null;
   startsAt: Date;
   ticketPrice: string;
   currencyCode: string;
@@ -30,6 +31,7 @@ const EVENT_SELECT = {
   name: true,
   venue: true,
   category: true,
+  imageUrl: true,
   startsAt: true,
   ticketPrice: true,
   currencyCode: true,
@@ -94,6 +96,26 @@ function validateEventInput(body: unknown): EventValidationResult {
     textValues[field.key] = trimmedValue;
   }
 
+  let imageUrl: string | null = null;
+  if (typeof body.imageUrl === "string" && body.imageUrl.trim() !== "") {
+    const candidate = body.imageUrl.trim();
+    if (candidate.length > 2048) {
+      return { success: false, error: "Image URL must be no more than 2048 characters." };
+    }
+
+    try {
+      const parsedImageUrl = new URL(candidate);
+      if (parsedImageUrl.protocol !== "http:" && parsedImageUrl.protocol !== "https:") {
+        return { success: false, error: "Image URL must use HTTP or HTTPS." };
+      }
+      imageUrl = candidate;
+    } catch {
+      return { success: false, error: "Image URL must be a valid HTTP or HTTPS URL." };
+    }
+  } else if (body.imageUrl !== undefined && body.imageUrl !== null && typeof body.imageUrl !== "string") {
+    return { success: false, error: "Image URL must be a valid HTTP or HTTPS URL." };
+  }
+
   if (typeof body.startsAt !== "string" || !ISO_DATE_TIME_PATTERN.test(body.startsAt)) {
     return { success: false, error: "A valid event date and time are required." };
   }
@@ -135,6 +157,7 @@ function validateEventInput(body: unknown): EventValidationResult {
       name: textValues.name!,
       venue: textValues.venue!,
       category: textValues.category!,
+      imageUrl,
       startsAt,
       ticketPrice: rawPrice,
       currencyCode: body.currencyCode.trim().toUpperCase(),

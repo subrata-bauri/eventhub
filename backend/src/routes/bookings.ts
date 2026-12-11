@@ -19,6 +19,7 @@ const BOOKING_WITH_EVENT_SELECT = {
       name: true,
       venue: true,
       category: true,
+      imageUrl: true,
       startsAt: true,
       ticketPrice: true,
       currencyCode: true,

@@ -68,6 +68,7 @@ describe("demo data seeding", () => {
 
     expect(users).toHaveLength(4);
     expect(events).toHaveLength(18);
+    expect(events.every((event) => event.imageUrl?.startsWith("https://images.unsplash.com/"))).toBe(true);
     expect(bookings).toHaveLength(17);
     expect(bookings.filter((booking) => booking.status === "CANCELLED")).toHaveLength(3);
     expect(admin?.role).toBe("ADMIN");

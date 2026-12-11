@@ -40,6 +40,7 @@ const events = [
     name: "Northwest Indie Nights",
     venue: "Neptune Theatre, Seattle",
     category: "Concert",
+    imageUrl: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-01-23T20:00:00.000Z",
     ticketPrice: "48.00",
     capacity: 320
@@ -50,6 +51,7 @@ const events = [
     name: "Blue Note Winter Sessions",
     venue: "Blue Note, New York",
     category: "Jazz",
+    imageUrl: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-02-06T19:30:00.000Z",
     ticketPrice: "65.00",
     capacity: 140
@@ -60,6 +62,7 @@ const events = [
     name: "Austin Makers & Street Food Fair",
     venue: "Fair Market, Austin",
     category: "Food & Drink",
+    imageUrl: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-03-13T16:00:00.000Z",
     ticketPrice: "18.50",
     capacity: 500
@@ -70,6 +73,7 @@ const events = [
     name: "Second City: New Voices",
     venue: "The Second City, Chicago",
     category: "Comedy",
+    imageUrl: "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-02-19T20:00:00.000Z",
     ticketPrice: "42.00",
     capacity: 180
@@ -80,6 +84,7 @@ const events = [
     name: "Golden Gate Spring Run",
     venue: "Golden Gate Park, San Francisco",
     category: "Sports",
+    imageUrl: "https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-04-18T08:00:00.000Z",
     ticketPrice: "75.00",
     capacity: 1500
@@ -90,6 +95,7 @@ const events = [
     name: "Build Better: Product & Engineering Summit",
     venue: "Hynes Convention Center, Boston",
     category: "Technology",
+    imageUrl: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-06-10T09:00:00.000Z",
     ticketPrice: "189.00",
     capacity: 300
@@ -100,6 +106,7 @@ const events = [
     name: "Candlelight: The Four Seasons",
     venue: "Carnegie Hall, New York",
     category: "Classical",
+    imageUrl: "https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-03-27T19:00:00.000Z",
     ticketPrice: "110.00",
     capacity: 220
@@ -110,6 +117,7 @@ const events = [
     name: "The Glass Menagerie",
     venue: "Orpheum Theatre, San Francisco",
     category: "Theatre",
+    imageUrl: "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-04-09T19:30:00.000Z",
     ticketPrice: "85.00",
     capacity: 125
@@ -120,6 +128,7 @@ const events = [
     name: "New York City FC vs. Portland Timbers",
     venue: "Yankee Stadium, New York",
     category: "Sports",
+    imageUrl: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-01-30T18:00:00.000Z",
     ticketPrice: "95.00",
     capacity: 4
@@ -130,6 +139,7 @@ const events = [
     name: "Harbor Lights Family Festival",
     venue: "Boston Common, Boston",
     category: "Family",
+    imageUrl: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-05-22T11:00:00.000Z",
     ticketPrice: "24.00",
     capacity: 600
@@ -140,6 +150,7 @@ const events = [
     name: "Napa Valley Harvest Preview",
     venue: "Oxbow Public Market, Napa",
     category: "Food & Drink",
+    imageUrl: "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-06-19T17:00:00.000Z",
     ticketPrice: "120.00",
     capacity: 60
@@ -150,6 +161,7 @@ const events = [
     name: "Summer Sounds Dance Social",
     venue: "Brooklyn Mirage, New York",
     category: "Nightlife",
+    imageUrl: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-07-17T21:00:00.000Z",
     ticketPrice: "38.00",
     capacity: 450
@@ -160,6 +172,7 @@ const events = [
     name: "Portland Independent Book Fair",
     venue: "Oregon Convention Center, Portland",
     category: "Arts & Culture",
+    imageUrl: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-09-11T10:00:00.000Z",
     ticketPrice: "15.00",
     capacity: 900
@@ -170,6 +183,7 @@ const events = [
     name: "Rooftop Classics: Moonlight",
     venue: "Rooftop Cinema Club, New York",
     category: "Film",
+    imageUrl: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-10-02T19:45:00.000Z",
     ticketPrice: "22.00",
     capacity: 95
@@ -180,6 +194,7 @@ const events = [
     name: "LA Galaxy Season Opener",
     venue: "Dignity Health Sports Park, Carson",
     category: "Sports",
+    imageUrl: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2027-02-27T19:00:00.000Z",
     ticketPrice: "72.00",
     capacity: 27000
@@ -190,6 +205,7 @@ const events = [
     name: "Seattle Sound Sessions",
     venue: "Neptune Theatre, Seattle",
     category: "Concert",
+    imageUrl: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2026-09-18T20:00:00.000Z",
     ticketPrice: "39.00",
     capacity: 100
@@ -200,6 +216,7 @@ const events = [
     name: "Late Show at The Bell House",
     venue: "The Bell House, Brooklyn",
     category: "Comedy",
+    imageUrl: "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2026-04-25T20:30:00.000Z",
     ticketPrice: "29.00",
     capacity: 120
@@ -210,6 +227,7 @@ const events = [
     name: "Bay Area Open Source Meetup",
     venue: "The Midway, San Francisco",
     category: "Technology",
+    imageUrl: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=85",
     startsAt: "2026-08-08T10:00:00.000Z",
     ticketPrice: "0.00",
     capacity: 200
@@ -413,6 +431,7 @@ export async function seedDemoData(prisma: PrismaClient): Promise<void> {
       name: event.name,
       venue: event.venue,
       category: event.category,
+      imageUrl: event.imageUrl,
       startsAt,
       ticketPrice: event.ticketPrice,
       currencyCode: "USD",

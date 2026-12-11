@@ -108,6 +108,9 @@ administrator role:
   partial text filters, plus `startDate`, `endDate`, `minPrice`, and `maxPrice`.
 - `POST /api/events/:id/book` books tickets for the authenticated user and
   returns `201`. Its JSON body is `{ "tickets": 2 }`.
+- `POST /api/events/:id/add-seats` adds seats to an event; only administrators
+  can use it. Its JSON body is `{ "seats": 50 }`, and it returns the updated
+  event with `200`.
 
 Event payloads include `code`, `name`, `venue`, `category`, `startsAt`,
 `ticketPrice`, `currencyCode`, and `availableSeats`. `startsAt` must be an
@@ -126,6 +129,11 @@ booking history. Seat decrement and booking creation run in one database
 transaction; the conditional seat update prevents concurrent requests from
 booking more tickets than remain. Invalid quantities and started events return
 `400`, insufficient seats return `409`, and nonexistent events return `404`.
+
+Seat additions require a positive whole number. The database applies each
+addition atomically and rejects changes that would exceed the supported
+integer seat-count limit; invalid requests and missing events do not change the
+stored count.
 
 ## TDD approach
 
@@ -160,3 +168,6 @@ with text, date, and price filters, combined queries, validation, and empty
 results.
 AI assistance was also used to implement and test ticket booking, transactional
 seat updates, stored booking totals, validation, and concurrent booking safety.
+AI assistance was also used to implement and test administrator-only seat
+additions, validation, missing-event handling, and seat-count overflow
+protection.

@@ -1,8 +1,10 @@
 # EventHub
 
 EventHub is a full-stack event ticket booking system. The repository is organized
-with separate `backend/` and `frontend/` directories; backend development is the
-current focus.
+with separate `backend/` and `frontend/` directories. The backend provides
+authentication, event management, ticket booking and booking history; the
+frontend currently provides account registration, login and protected
+navigation.
 
 ## Stack
 
@@ -11,9 +13,8 @@ current focus.
 - Database: PostgreSQL
 - Testing: Vitest, Supertest, and React Testing Library
 
-The backend provides registration and login, JWT-protected event management,
-and a minimal Express health check. Booking endpoints and the frontend will be
-added separately.
+The backend provides registration and login, JWT-protected event management
+and booking endpoints, plus a minimal Express health check.
 
 ## Backend development
 
@@ -61,6 +62,25 @@ point the test URL at a production or development database.
 
 After configuring and migrating the test database, run the suite with
 `npm test`.
+
+## Frontend development
+
+The React and TypeScript frontend uses Vite, Tailwind CSS and Vitest with React
+Testing Library.
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+In another terminal, start the backend on port `3000`. The Vite development
+server proxies `/api` requests to it. Run `npm test`, `npm run typecheck`, and
+`npm run build` from `frontend/` to verify the UI.
+
+The access token is held in React memory and sent as a bearer token for
+authenticated API requests. It is not written to browser storage; refreshing
+the page ends the session and requires another sign-in.
 
 The schema uses PostgreSQL UUIDs for IDs, exact `DECIMAL(12,2)` amounts with
 currency codes, and timezone-aware timestamps. A booking stores its own total
@@ -189,3 +209,6 @@ protection.
 AI assistance was also used to implement and test user-scoped booking history
 and transactional cancellation, including ownership, event-start, repeat
 cancellation, and concurrent-request checks.
+AI assistance was also used to scaffold the React and TypeScript frontend,
+implement responsive registration and login screens, connect them to the
+authentication API, manage in-memory sessions, and test protected navigation.

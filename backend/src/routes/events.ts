@@ -140,9 +140,13 @@ function serializeEvent<T extends { ticketPrice: Prisma.Decimal }>(
 export const eventsRouter = Router();
 
 eventsRouter.get("/search", authenticate, async (request, response, next) => {
-  const { name } = request.query;
-  if (name !== undefined && (typeof name !== "string" || name.trim().length === 0)) {
-    return response.status(400).json({ error: "Name search must be a non-empty string." });
+  const { name, venue } = request.query;
+  for (const [parameter, value] of Object.entries({ name, venue })) {
+    if (value !== undefined && (typeof value !== "string" || value.trim().length === 0)) {
+      return response.status(400).json({
+        error: `${parameter === "name" ? "Name" : "Venue"} search must be a non-empty string.`
+      });
+    }
   }
 
   try {
@@ -151,6 +155,9 @@ eventsRouter.get("/search", authenticate, async (request, response, next) => {
         deletedAt: null,
         ...(typeof name === "string"
           ? { name: { contains: name.trim(), mode: "insensitive" } }
+          : {}),
+        ...(typeof venue === "string"
+          ? { venue: { contains: venue.trim(), mode: "insensitive" } }
           : {})
       },
       orderBy: { startsAt: "asc" },

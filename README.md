@@ -4,7 +4,7 @@ EventHub is a full-stack event ticket booking system. The repository is organize
 with separate `backend/` and `frontend/` directories. The backend provides
 authentication, event management, ticket booking and booking history; the
 frontend provides registration, login, protected navigation, event discovery,
-search, ticket booking and booking management.
+search, ticket booking, booking management and administrator event controls.
 
 ## Stack
 
@@ -212,3 +212,7 @@ cancellation, and concurrent-request checks.
 AI assistance was also used to scaffold the React and TypeScript frontend,
 implement responsive registration and login screens, connect them to the
 authentication API, manage in-memory sessions, and test protected navigation.
+AI assistance was also used to build the event dashboard and My Bookings page,
+including backend-backed search and booking flows. The administrator interface
+uses the existing protected event endpoints to create, edit, archive, and add
+seats to events, with role-gated navigation and confirmation before deletion.

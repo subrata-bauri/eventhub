@@ -81,7 +81,7 @@ export function EventCard({ event, now, disabled, onBook }: EventCardProps) {
   return (
     <article
       aria-labelledby={titleId}
-      className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-violet-200 hover:shadow-md sm:p-6"
+      className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-violet-200 sm:p-6"
     >
       <div className="flex items-start justify-between gap-3">
         <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800">
@@ -126,7 +126,7 @@ export function EventCard({ event, now, disabled, onBook }: EventCardProps) {
           type="button"
           disabled={disabled || isSubmitting || soldOut || hasStarted}
           onClick={handleOpenBooking}
-          className="w-full rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+          className="w-full rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
         >
           Book tickets
         </button>
@@ -139,7 +139,7 @@ export function EventCard({ event, now, disabled, onBook }: EventCardProps) {
           <form
             aria-label={`Book ${event.name}`}
             onSubmit={handleConfirmBooking}
-            className="mt-4 rounded-xl bg-slate-50 p-4"
+            className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
           >
             <label htmlFor={`ticket-count-${event.id}`} className="block text-sm font-semibold text-slate-800">
               Number of tickets
@@ -162,7 +162,7 @@ export function EventCard({ event, now, disabled, onBook }: EventCardProps) {
               Total: {validQuantity ? formatPrice((ticketPrice * quantity).toFixed(2), event.currencyCode) : "—"}
             </p>
             {bookingError && (
-              <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+              <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
                 {bookingError}
               </p>
             )}

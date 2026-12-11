@@ -28,7 +28,7 @@ export function AuthInput({
         className={`flex h-[54px] items-center gap-3 rounded-xl border bg-white px-4 transition focus-within:ring-4 ${
           error
             ? "border-rose-300 focus-within:border-rose-400 focus-within:ring-rose-100"
-            : "border-slate-200 focus-within:border-indigo-400 focus-within:ring-indigo-100"
+            : "border-slate-200 focus-within:border-violet-500 focus-within:ring-violet-100"
         }`}
       >
         <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-slate-400" />
@@ -45,7 +45,7 @@ export function AuthInput({
             type="button"
             onClick={() => setShowPassword((visible) => !visible)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="rounded-md p-1 text-slate-400 transition hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-indigo-500"
+            className="rounded-md p-1 text-slate-400 transition hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-violet-500"
           >
             {showPassword ? (
               <EyeOff aria-hidden="true" className="h-[18px] w-[18px]" />

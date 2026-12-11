@@ -135,11 +135,11 @@ export function AccountPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f8fc]">
+    <main className="min-h-screen bg-[#f6f7fb]">
       <AppHeader />
       <div className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
-        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#111936] via-[#24265b] to-[#5141a4] px-6 py-9 text-white shadow-lg shadow-indigo-950/10 sm:px-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-200">
+        <section className="overflow-hidden rounded-2xl bg-[#17213d] px-6 py-8 text-white shadow-sm sm:px-9 sm:py-10">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-300">
             YOUR EVENTHUB
           </p>
           <div className="mt-4 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
@@ -147,11 +147,11 @@ export function AccountPage() {
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
                 Find your next event
               </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-indigo-100 sm:text-base">
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
                 Discover what's happening and book your place.
               </p>
             </div>
-            <p className="text-sm text-indigo-100">
+            <p className="text-sm text-slate-300">
               Signed in as <span className="font-semibold text-white">{session?.user.email}</span>
             </p>
           </div>
@@ -159,7 +159,7 @@ export function AccountPage() {
 
         <section
           aria-labelledby="event-search-heading"
-          className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+          className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
         >
           <div className="mb-5 flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-violet-50 text-violet-700">
@@ -297,7 +297,7 @@ export function AccountPage() {
             </p>
           )}
           {loadError && (
-            <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
               <span>{loadError}</span>
               <button
                 type="button"

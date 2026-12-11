@@ -11,7 +11,7 @@ function BrandMark({ light = false }: { light?: boolean }) {
         light ? "text-white" : "text-slate-900"
       }`}
     >
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-500 text-white shadow-lg shadow-indigo-950/20">
+      <span className="grid h-10 w-10 place-items-center rounded-xl bg-violet-700 text-white">
         <Ticket aria-hidden="true" className="h-5 w-5" />
       </span>
       <span className="text-[19px]">eventhub</span>
@@ -39,17 +39,13 @@ export function AuthShell({
 }: AuthShellProps) {
   return (
     <div className="min-h-screen bg-white lg:grid lg:grid-cols-[minmax(0,1.06fr)_minmax(460px,0.94fr)]">
-      <aside className="relative hidden min-h-screen flex-col overflow-hidden bg-[#111735] px-12 py-10 text-white lg:flex xl:px-[72px]">
-        <div className="pointer-events-none absolute -right-40 -top-36 h-[34rem] w-[34rem] rounded-full bg-violet-600/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-48 -left-24 h-[32rem] w-[32rem] rounded-full bg-indigo-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_22%,rgba(139,92,246,0.2),transparent_35%)]" />
-
+      <aside className="hidden min-h-screen flex-col bg-[#17213d] px-12 py-10 text-white lg:flex xl:px-[72px]">
         <div className="relative z-10">
           <BrandMark light />
         </div>
 
         <div className="relative z-10 mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center py-16">
-          <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-2 text-[12px] font-semibold tracking-wide text-indigo-100">
+          <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 px-3.5 py-2 text-[12px] font-semibold tracking-wide text-indigo-100">
             <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-violet-300" />
             MAKE ROOM FOR THE MOMENT
           </div>
@@ -61,7 +57,7 @@ export function AuthShell({
             about long after the lights come up.
           </p>
 
-          <div className="relative mt-12 max-w-[440px] rounded-[26px] border border-white/15 bg-white/[0.08] p-5 shadow-2xl shadow-black/20 backdrop-blur-xl">
+          <div className="relative mt-12 max-w-[440px] rounded-2xl border border-white/15 bg-white/5 p-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-100/65">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
@@ -70,7 +66,7 @@ export function AuthShell({
               <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-indigo-100/60" />
             </div>
             <div className="mt-7 flex items-center gap-4">
-              <div className="grid h-[58px] w-[58px] shrink-0 place-items-center rounded-[18px] bg-gradient-to-br from-fuchsia-400 to-violet-600 shadow-lg shadow-purple-950/30">
+              <div className="grid h-[58px] w-[58px] shrink-0 place-items-center rounded-xl bg-violet-700">
                 <Music2 aria-hidden="true" className="h-7 w-7 text-white" />
               </div>
               <div>

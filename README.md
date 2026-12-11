@@ -245,3 +245,7 @@ No application behavior fixes were needed during this review.
 AI assistance was also used to add repeatable demo data for users, events and
 bookings, with hashed demo passwords and verified seat and booking-price
 consistency.
+AI assistance was also used to simplify the shared EventHub visual styling
+across authentication, event discovery, booking history and administrator
+event-management screens, while retaining the existing responsive layouts and
+interactions.

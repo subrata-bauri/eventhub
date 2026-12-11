@@ -133,7 +133,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="group mt-2 inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-700 to-violet-600 px-5 text-[15px] font-semibold text-white shadow-lg shadow-indigo-900/15 transition hover:-translate-y-0.5 hover:shadow-indigo-900/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+          className="group mt-2 inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting ? (
             <>

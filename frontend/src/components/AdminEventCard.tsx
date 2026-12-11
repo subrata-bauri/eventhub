@@ -84,7 +84,7 @@ export function AdminEventCard({
   return (
     <article
       aria-labelledby={titleId}
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-violet-200 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -145,7 +145,7 @@ export function AdminEventCard({
             setConfirmingDelete(true);
             setOperationError("");
           }}
-          className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
         >
           <Trash2 aria-hidden="true" className="h-4 w-4" />
           Delete
@@ -156,7 +156,7 @@ export function AdminEventCard({
         <form
           aria-label={`Add seats to ${event.name}`}
           onSubmit={handleAddSeats}
-          className="mt-4 rounded-xl bg-slate-50 p-4"
+          className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
         >
           <label htmlFor={`seat-count-${event.id}`} className="block text-sm font-semibold text-slate-800">
             Seats to add for {event.name}
@@ -195,9 +195,9 @@ export function AdminEventCard({
       )}
 
       {confirmingDelete && (
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-          <p className="font-semibold text-red-900">Delete {event.name}?</p>
-          <p className="mt-1 text-sm text-red-800">
+        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4">
+          <p className="font-semibold text-rose-900">Delete {event.name}?</p>
+          <p className="mt-1 text-sm text-rose-800">
             This event will be hidden from public listings. Existing booking history is preserved.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -205,7 +205,7 @@ export function AdminEventCard({
               type="button"
               disabled={disabled || isWorking}
               onClick={() => void handleDelete()}
-              className="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+              className="rounded-lg bg-rose-700 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
             >
               {isWorking ? "Deleting..." : "Confirm deletion"}
             </button>
@@ -213,7 +213,7 @@ export function AdminEventCard({
               type="button"
               disabled={isWorking}
               onClick={() => setConfirmingDelete(false)}
-              className="rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-900"
+              className="rounded-lg border border-rose-300 px-3 py-2 text-sm font-semibold text-rose-900"
             >
               Keep event
             </button>
@@ -222,7 +222,7 @@ export function AdminEventCard({
       )}
 
       {operationError && (
-        <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
           {operationError}
         </p>
       )}

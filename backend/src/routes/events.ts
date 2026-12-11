@@ -139,6 +139,30 @@ function serializeEvent<T extends { ticketPrice: Prisma.Decimal }>(
 
 export const eventsRouter = Router();
 
+eventsRouter.get("/search", authenticate, async (request, response, next) => {
+  const { name } = request.query;
+  if (name !== undefined && (typeof name !== "string" || name.trim().length === 0)) {
+    return response.status(400).json({ error: "Name search must be a non-empty string." });
+  }
+
+  try {
+    const events = await getPrismaClient().event.findMany({
+      where: {
+        deletedAt: null,
+        ...(typeof name === "string"
+          ? { name: { contains: name.trim(), mode: "insensitive" } }
+          : {})
+      },
+      orderBy: { startsAt: "asc" },
+      select: EVENT_SELECT
+    });
+
+    return response.status(200).json(events.map(serializeEvent));
+  } catch (error) {
+    return next(error);
+  }
+});
+
 eventsRouter.get("/", authenticate, async (_request, response, next) => {
   try {
     const events = await getPrismaClient().event.findMany({

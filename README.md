@@ -96,19 +96,26 @@ restrict it to the intended development/evaluation database.
 ## Event management
 
 All event routes require a bearer token. Any authenticated user can list
-upcoming, active events with `GET /api/events`; creating, updating, and
-archiving events requires the administrator role:
+upcoming, active events with `GET /api/events`, or search active events with
+`GET /api/events/search`. Creating, updating, and archiving events requires the
+administrator role:
 
 - `POST /api/events` creates an event and returns `201`.
 - `PUT /api/events/:id` replaces an event's details and returns `200`.
 - `DELETE /api/events/:id` archives an event and returns `204`; bookings and
   their historical prices remain intact.
+- `GET /api/events/search` accepts optional `name`, `venue`, and `category`
+  partial text filters, plus `startDate`, `endDate`, `minPrice`, and `maxPrice`.
 
 Event payloads include `code`, `name`, `venue`, `category`, `startsAt`,
 `ticketPrice`, `currencyCode`, and `availableSeats`. `startsAt` must be an
 ISO 8601 date-time with a timezone. Event codes are normalized to uppercase
 and enforced as unique by PostgreSQL. Prices are returned as decimal strings
-with two fractional digits.
+with two fractional digits. Search text matching is case-insensitive; date-only
+range boundaries use inclusive UTC calendar days, and prices accept nonnegative
+amounts with up to two decimal places. Search filters combine in the database.
+Invalid ranges return `400`; a valid search with no matches returns `200` and
+an empty array.
 
 ## TDD approach
 
@@ -138,3 +145,6 @@ and authentication and authorization middleware.
 AI assistance was also used to implement and test event creation, upcoming
 event listing, administrator updates, and archival while preserving booking
 history, including database-enforced event-code uniqueness.
+AI assistance was also used to implement and test authenticated event search
+with text, date, and price filters, combined queries, validation, and empty
+results.

@@ -7,6 +7,12 @@ export default defineConfig({
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? ""
     },
     environment: "node",
-    include: ["test/**/*.test.ts"]
+    include: ["test/**/*.test.ts"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.ts"],
+      exclude: ["src/generated/**"],
+      reporter: ["text", "html"]
+    }
   }
 });

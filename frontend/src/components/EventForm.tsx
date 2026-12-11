@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from "react";
 import type { EventSummary } from "../api/events";
+import { EventImage } from "./EventImage";
 
 export type EventFormValues = {
   code: string;
   name: string;
   venue: string;
   category: string;
+  imageUrl: string | null;
   startsAt: string;
   ticketPrice: string;
   currencyCode: string;
@@ -25,6 +27,7 @@ type EventFields = {
   name: string;
   venue: string;
   category: string;
+  imageUrl: string;
   dateTime: string;
   ticketPrice: string;
   currencyCode: string;
@@ -36,6 +39,7 @@ const EMPTY_FIELDS: EventFields = {
   name: "",
   venue: "",
   category: "",
+  imageUrl: "",
   dateTime: "",
   ticketPrice: "",
   currencyCode: "USD",
@@ -63,6 +67,7 @@ function eventFields(event?: EventSummary): EventFields {
     name: event.name,
     venue: event.venue,
     category: event.category,
+    imageUrl: event.imageUrl ?? "",
     dateTime: toLocalDateTime(event.startsAt),
     ticketPrice: event.ticketPrice,
     currencyCode: event.currencyCode,
@@ -95,6 +100,7 @@ export function EventForm({ event, error, isSaving, onSave, onCancel }: EventFor
       name: fields.name.trim(),
       venue: fields.venue.trim(),
       category: fields.category.trim(),
+      imageUrl: fields.imageUrl.trim() || null,
       startsAt: startsAt.toISOString(),
       ticketPrice: fields.ticketPrice.trim(),
       currencyCode: fields.currencyCode.trim().toUpperCase(),
@@ -206,6 +212,28 @@ export function EventForm({ event, error, isSaving, onSave, onCancel }: EventFor
             className={inputClassName}
           />
         </label>
+        <div className="sm:col-span-2 lg:col-span-4">
+          <label htmlFor="event-image-url" className="block text-sm font-medium text-slate-700">
+            Image URL
+          </label>
+          <input
+            id="event-image-url"
+            type="url"
+            maxLength={2048}
+            value={fields.imageUrl}
+            onChange={(inputEvent) => updateField("imageUrl", inputEvent.target.value)}
+            className={inputClassName}
+            placeholder="https://example.com/event-photo.jpg"
+          />
+          <p className="mt-1 text-xs text-slate-500">
+            Use a direct image link. A default image is shown when this field is empty or the image is unavailable.
+          </p>
+          <EventImage
+            imageUrl={fields.imageUrl || null}
+            alt="Event image preview"
+            className="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover sm:max-w-md"
+          />
+        </div>
       </div>
 
       <div className="mt-5 flex flex-wrap gap-3">

@@ -139,12 +139,18 @@ describe("Administrator event management", () => {
 
     expect(screen.getByRole("table", { name: "Event management" })).toBeInTheDocument();
     expect(screen.getByRole("row", { name: /SUMMER-27.*Summer Music Fest/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Summer Music Fest thumbnail" })).toHaveAttribute(
+      "src",
+      event.imageUrl
+    );
     expect(screen.getByText("Total Events")).toBeInTheDocument();
     expect(screen.getByText("Upcoming Events")).toBeInTheDocument();
     expect(screen.getByText("Available Seats")).toBeInTheDocument();
     expect(screen.getByText("Sold-Out Upcoming Events")).toBeInTheDocument();
-    expect(screen.getByText("1", { selector: "dd" })).toBeInTheDocument();
-    expect(screen.getByText("80", { selector: "dd" })).toBeInTheDocument();
+    expect(screen.getByText("Total Events").parentElement).toHaveTextContent("1");
+    expect(screen.getByText("Upcoming Events").parentElement).toHaveTextContent("1");
+    expect(screen.getByText("Available Seats").parentElement).toHaveTextContent("80");
+    expect(screen.getByText("Sold-Out Upcoming Events").parentElement).toHaveTextContent("0");
     expect(fetchMock).toHaveBeenNthCalledWith(
       3,
       "/api/events/search",
@@ -153,13 +159,43 @@ describe("Administrator event management", () => {
     expect(screen.getByRole("button", { name: "Add event" })).toBeInTheDocument();
   });
 
+  it("calculates KPIs from past, upcoming, and sold-out events", async () => {
+    const user = userEvent.setup();
+    const events = [
+      event,
+      {
+        ...event,
+        id: "past-event",
+        code: "PAST-26",
+        name: "Past Event",
+        startsAt: "2025-07-14T18:30:00.000Z",
+        availableSeats: 400
+      },
+      {
+        ...event,
+        id: "sold-out-event",
+        code: "SOLD-27",
+        name: "Sold Out Event",
+        availableSeats: 0
+      }
+    ];
+    await openAdminPage(user, events);
+
+    expect(screen.getByText("Total Events").parentElement).toHaveTextContent("3");
+    expect(screen.getByText("Upcoming Events").parentElement).toHaveTextContent("2");
+    expect(screen.getByText("Available Seats").parentElement).toHaveTextContent("80");
+    expect(screen.getByText("Sold-Out Upcoming Events").parentElement).toHaveTextContent("1");
+  });
+
   it("previews and submits an event image URL in the create modal", async () => {
     const user = userEvent.setup();
     await openAdminPage(user);
     await openCreateForm(user);
     await fillEventForm(user);
     const imageUrl = "https://images.unsplash.com/photo-1506157786151-b8491531f063";
-    await user.type(screen.getByLabelText("Image URL"), imageUrl);
+    fireEvent.change(screen.getByLabelText("Image URL"), {
+      target: { value: imageUrl }
+    });
 
     expect(screen.getByRole("img", { name: "Event image preview" })).toHaveAttribute(
       "src",
@@ -203,7 +239,7 @@ describe("Administrator event management", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent("Event created successfully.");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("article", { name: "New Summer Show" })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /NEW-27.*New Summer Show/ })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenNthCalledWith(
       4,
       "/api/events",
@@ -258,6 +294,11 @@ describe("Administrator event management", () => {
     expect(within(dialog).getByLabelText("Event name")).toHaveValue("Summer Music Fest");
     expect(within(dialog).getByLabelText("Venue")).toHaveValue("Riverside Park");
     expect(within(dialog).getByLabelText("Category")).toHaveValue("Music");
+    expect(within(dialog).getByLabelText("Image URL")).toHaveValue(event.imageUrl);
+    expect(within(dialog).getByRole("img", { name: "Event image preview" })).toHaveAttribute(
+      "src",
+      event.imageUrl
+    );
     const startsAt = new Date(event.startsAt);
     const expectedDateTime = `${startsAt.getFullYear()}-${String(
       startsAt.getMonth() + 1
@@ -320,7 +361,9 @@ describe("Administrator event management", () => {
     await user.click(screen.getByRole("button", { name: "Confirm seat addition" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Seats added successfully.");
-    expect(screen.getByText("105 available")).toBeInTheDocument();
+    const updatedRow = screen.getByRole("row", { name: /SUMMER-27.*Summer Music Fest/ });
+    expect(within(updatedRow).getByText("105")).toBeInTheDocument();
+    expect(screen.getByText("Available Seats").parentElement).toHaveTextContent("105");
     expect(fetchMock).toHaveBeenNthCalledWith(
       4,
       "/api/events/event-1/add-seats",
@@ -348,7 +391,7 @@ describe("Administrator event management", () => {
     await user.click(screen.getByRole("button", { name: "Confirm deletion" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Event deleted successfully.");
-    expect(screen.queryByRole("article", { name: "Summer Music Fest" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("row", { name: /SUMMER-27.*Summer Music Fest/ })).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenNthCalledWith(
       4,
       "/api/events/event-1",

@@ -22,7 +22,8 @@ const event = {
   startsAt: "2027-05-20T19:30:00.000Z",
   ticketPrice: "40.00",
   currencyCode: "USD",
-  availableSeats: 18
+  availableSeats: 18,
+  imageUrl: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a"
 };
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -82,6 +83,10 @@ describe("Event dashboard", () => {
     expect(screen.getByText(formattedStart)).toBeInTheDocument();
     expect(screen.getByText("$40.00")).toBeInTheDocument();
     expect(screen.getByText("18 available")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Rooftop Jazz Night" })).toHaveAttribute(
+      "src",
+      event.imageUrl
+    );
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,
       "/api/events",

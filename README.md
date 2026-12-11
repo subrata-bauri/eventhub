@@ -155,14 +155,21 @@ administrator role:
   event with `200`.
 
 Event payloads include `code`, `name`, `venue`, `category`, `startsAt`,
-`ticketPrice`, `currencyCode`, and `availableSeats`. `startsAt` must be an
-ISO 8601 date-time with a timezone. Event codes are normalized to uppercase
+`ticketPrice`, `currencyCode`, and `availableSeats`. Events may also include an
+optional `imageUrl` using HTTP or HTTPS; the frontend displays a local fallback
+when no image is configured or the image cannot be loaded. `startsAt` must be
+an ISO 8601 date-time with a timezone. Event codes are normalized to uppercase
 and enforced as unique by PostgreSQL. Prices are returned as decimal strings
 with two fractional digits. Search text matching is case-insensitive; date-only
 range boundaries use inclusive UTC calendar days, and prices accept nonnegative
 amounts with up to two decimal places. Search filters combine in the database.
 Invalid ranges return `400`; a valid search with no matches returns `200` and
 an empty array.
+
+The administrator event page uses a responsive table and derives its event
+count, upcoming event count, upcoming available seats, and sold-out upcoming
+event count from the fetched event list. Administrators can set or change an
+event image URL in the create and edit dialogs.
 
 Booking requires a positive whole-number ticket quantity, an event that has
 not started, and enough available seats. A successful booking stores the
@@ -202,7 +209,7 @@ committing each small, descriptive change.
 ## Project directories
 
 - `backend/`: Express API, Prisma dependency, and backend tests
-- `frontend/`: reserved for the React application
+- `frontend/`: React application and frontend tests
 - `reports/`: test reports
 - `screenshots/`: application screenshots
 - `prompts/`: AI conversation history
@@ -249,3 +256,6 @@ AI assistance was also used to simplify the shared EventHub visual styling
 across authentication, event discovery, booking history and administrator
 event-management screens, while retaining the existing responsive layouts and
 interactions.
+AI assistance was also used to add optional event image URLs, seeded event
+images, customer and administrator image fallbacks, and to replace the
+administrator event cards with a responsive table and data-derived KPIs.

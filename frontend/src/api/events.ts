@@ -4,6 +4,7 @@ export type EventSummary = {
   name: string;
   venue: string;
   category: string;
+  imageUrl: string | null;
   startsAt: string;
   ticketPrice: string;
   currencyCode: string;

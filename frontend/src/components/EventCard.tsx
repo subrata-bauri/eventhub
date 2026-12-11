@@ -1,6 +1,7 @@
 import { CalendarDays, MapPin, Ticket, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { EventSummary } from "../api/events";
+import { EventImage } from "./EventImage";
 
 type EventCardProps = {
   event: EventSummary;
@@ -81,8 +82,14 @@ export function EventCard({ event, now, disabled, onBook }: EventCardProps) {
   return (
     <article
       aria-labelledby={titleId}
-      className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-violet-200 sm:p-6"
+      className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:border-violet-200"
     >
+      <EventImage
+        imageUrl={event.imageUrl}
+        alt={event.name}
+        className="h-48 w-full object-cover"
+      />
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800">
           {event.category}
@@ -185,6 +192,7 @@ export function EventCard({ event, now, disabled, onBook }: EventCardProps) {
             </div>
           </form>
         )}
+      </div>
       </div>
     </article>
   );

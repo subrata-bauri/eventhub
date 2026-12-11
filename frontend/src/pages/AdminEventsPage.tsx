@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AppHeader } from "../components/AppHeader";
-import { AdminEventCard } from "../components/AdminEventCard";
+import { AdminEventRow } from "../components/AdminEventRow";
 import { EventForm, type EventFormValues } from "../components/EventForm";
 import { Modal } from "../components/Modal";
 import type { EventSummary } from "../api/events";
@@ -27,6 +27,12 @@ export function AdminEventsPage() {
   const [formError, setFormError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [pendingEventId, setPendingEventId] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const fetchEvents = useCallback(async (): Promise<EventSummary[]> => {
     const result = await request<EventSummary[]>("/api/events/search");
@@ -47,6 +53,20 @@ export function AdminEventsPage() {
       setIsLoading(false);
     }
   }, [fetchEvents]);
+
+  const upcomingEvents = events.filter((event) => new Date(event.startsAt).getTime() > now);
+  const metrics = [
+    { label: "Total Events", value: events.length },
+    { label: "Upcoming Events", value: upcomingEvents.length },
+    {
+      label: "Available Seats",
+      value: upcomingEvents.reduce((total, event) => total + event.availableSeats, 0)
+    },
+    {
+      label: "Sold-Out Upcoming Events",
+      value: upcomingEvents.filter((event) => event.availableSeats === 0).length
+    }
+  ];
 
   useEffect(() => {
     let active = true;
@@ -209,6 +229,27 @@ export function AdminEventsPage() {
             </button>
           </div>
 
+          {!isLoading && (!loadError || events.length > 0) && (
+            <section
+              aria-label="Event metrics"
+              className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
+            >
+              {metrics.map((metric) => (
+                <dl
+                  key={metric.label}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5"
+                >
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    {metric.label}
+                  </dt>
+                  <dd className="mt-2 text-2xl font-semibold tracking-tight text-[#17213d]">
+                    {metric.value.toLocaleString()}
+                  </dd>
+                </dl>
+              ))}
+            </section>
+          )}
+
           {successMessage && (
             <p
               role="status"
@@ -268,17 +309,55 @@ export function AdminEventsPage() {
             </div>
           )}
           {events.length > 0 && (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {events.map((event) => (
-                <AdminEventCard
-                  key={event.id}
-                  event={event}
-                  disabled={isLoading || pendingEventId !== null || isSaving || editor !== null}
-                  onEdit={openEditForm}
-                  onAddSeats={addSeats}
-                  onDelete={deleteEvent}
-                />
-              ))}
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <table
+                aria-label="Event management"
+                className="w-full min-w-[1160px] border-collapse text-left text-sm"
+              >
+                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th scope="col" className="px-4 py-3">
+                      Image
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Event code
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Name
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Category
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Venue
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Date and time
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Ticket price
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Available seats
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {events.map((event) => (
+                    <AdminEventRow
+                      key={event.id}
+                      event={event}
+                      disabled={isLoading || pendingEventId !== null || isSaving || editor !== null}
+                      onEdit={openEditForm}
+                      onAddSeats={addSeats}
+                      onDelete={deleteEvent}
+                    />
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </section>

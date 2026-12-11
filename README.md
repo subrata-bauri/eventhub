@@ -51,8 +51,30 @@ running migrations.
 npm run db:validate
 npm run db:generate
 npm run db:migrate:dev
+npm run db:seed
 npm run db:migrate:test
 ```
+
+`npm run db:seed` uses `DATABASE_URL` and can be safely rerun. It creates or
+updates four demo accounts, 18 events, and their related bookings without
+duplicating them. It includes past and future dates, a sold-out event, and both
+confirmed and cancelled bookings. Seeded passwords are hashed before storage.
+The demo credentials are:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Administrator | `admin@eventhub.com` | `Admin123` |
+| Customer | `user@eventhub.com` | `User123` |
+
+These readable credentials are for local development and evaluation only.
+Change or remove them before deploying, and do not run the seed against a
+production database.
+
+The seed data includes events across music, sports, comedy, technology,
+classical music, theatre, food and drink, family, nightlife, arts and culture,
+and film. Some events are in the past, and one upcoming event is intentionally
+sold out. Booking totals use the ticket price at booking time; available seats
+are calculated from the event's demo capacity minus its confirmed bookings.
 
 The development and test Prisma configurations use different connection
 variables. `db:migrate:test` applies migrations only to `TEST_DATABASE_URL`;
@@ -220,3 +242,6 @@ AI assistance was also used to review the completed application, add backend
 and frontend coverage reporting, run the full automated checks, exercise the
 local customer and administrator workflows, and document the audit results.
 No application behavior fixes were needed during this review.
+AI assistance was also used to add repeatable demo data for users, events and
+bookings, with hashed demo passwords and verified seat and booking-price
+consistency.

@@ -84,6 +84,32 @@ describe("EventHub authentication", () => {
     expect(sessionStorage.getItem("eventhub.accessToken")).toBeNull();
   });
 
+  it("allows demo credentials shorter than the registration password minimum", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        accessToken: "test-access-token",
+        tokenType: "Bearer",
+        expiresIn: 900,
+        user: { id: "user-1", email: "user@eventhub.com", role: "USER" }
+      })
+    );
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.type(screen.getByLabelText("Email address"), "user@eventhub.com");
+    await user.type(screen.getByLabelText("Password"), "User123");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByRole("heading", { name: "Find your next event" })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/auth/login",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ email: "user@eventhub.com", password: "User123" })
+      })
+    );
+  });
+
   it("attaches the in-memory token to authenticated API requests", async () => {
     fetchMock
       .mockResolvedValueOnce(

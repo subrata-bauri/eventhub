@@ -65,6 +65,25 @@ describe("POST /api/auth/login", () => {
     expect(payload.role).toBe("USER");
   });
 
+  it("authenticates an existing account with a password shorter than the registration minimum", async () => {
+    const demoEmail = "short-password-login@example.com";
+    await testPrisma.user.create({
+      data: {
+        email: demoEmail,
+        passwordHash: await hashPassword("User123")
+      }
+    });
+
+    const response = await request(createApp())
+      .post("/api/auth/login")
+      .send({ email: demoEmail, password: "User123" });
+
+    expect(response.status).toBe(200);
+    expect(response.body.user.email).toBe(demoEmail);
+
+    await testPrisma.user.delete({ where: { email: demoEmail } });
+  });
+
   it.each([
     {
       name: "an incorrect password",

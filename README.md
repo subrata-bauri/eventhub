@@ -106,6 +106,8 @@ administrator role:
   their historical prices remain intact.
 - `GET /api/events/search` accepts optional `name`, `venue`, and `category`
   partial text filters, plus `startDate`, `endDate`, `minPrice`, and `maxPrice`.
+- `POST /api/events/:id/book` books tickets for the authenticated user and
+  returns `201`. Its JSON body is `{ "tickets": 2 }`.
 
 Event payloads include `code`, `name`, `venue`, `category`, `startsAt`,
 `ticketPrice`, `currencyCode`, and `availableSeats`. `startsAt` must be an
@@ -116,6 +118,14 @@ range boundaries use inclusive UTC calendar days, and prices accept nonnegative
 amounts with up to two decimal places. Search filters combine in the database.
 Invalid ranges return `400`; a valid search with no matches returns `200` and
 an empty array.
+
+Booking requires a positive whole-number ticket quantity, an event that has
+not started, and enough available seats. A successful booking stores the
+current event price as its own total, so later price changes do not affect
+booking history. Seat decrement and booking creation run in one database
+transaction; the conditional seat update prevents concurrent requests from
+booking more tickets than remain. Invalid quantities and started events return
+`400`, insufficient seats return `409`, and nonexistent events return `404`.
 
 ## TDD approach
 
@@ -148,3 +158,5 @@ history, including database-enforced event-code uniqueness.
 AI assistance was also used to implement and test authenticated event search
 with text, date, and price filters, combined queries, validation, and empty
 results.
+AI assistance was also used to implement and test ticket booking, transactional
+seat updates, stored booking totals, validation, and concurrent booking safety.

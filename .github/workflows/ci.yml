@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: eventhub_test
+          POSTGRES_USER: eventhub_user
+          POSTGRES_PASSWORD: ci-only-eventhub-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eventhub_user -d eventhub_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://eventhub_user:ci-only-eventhub-password@localhost:5432/eventhub_test?schema=public
+      TEST_DATABASE_URL: postgresql://eventhub_user:ci-only-eventhub-password@localhost:5432/eventhub_test?schema=public
+      SHADOW_DATABASE_URL: postgresql://eventhub_user:ci-only-eventhub-password@localhost:5432/eventhub_test?schema=public
+      JWT_SECRET: ci-only-test-secret-not-for-production-use
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Generate Prisma client
+        run: npm run db:generate
+        working-directory: backend
+
+      - name: Apply test database migrations
+        run: npm run db:migrate:test
+        working-directory: backend
+
+      - name: Run backend tests with coverage
+        run: npm run test:coverage -- --testTimeout=20000
+        working-directory: backend
+
+      - name: Typecheck and build backend
+        run: |
+          npm run typecheck
+          npm run build
+        working-directory: backend
+
+      - name: Run frontend tests with coverage
+        run: npm run test:coverage
+        working-directory: frontend
+
+      - name: Lint, typecheck, and build frontend
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run build
+        working-directory: frontend

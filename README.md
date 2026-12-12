@@ -1,5 +1,7 @@
 # EventHub
 
+[![CI](https://github.com/subrata-bauri/eventhub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/subrata-bauri/eventhub/actions/workflows/ci.yml)
+
 EventHub is a full-stack event ticket booking system. The repository is organized
 with separate `backend/` and `frontend/` directories. The backend provides
 authentication, event management, ticket booking and booking history; the

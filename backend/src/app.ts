@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import type { ErrorRequestHandler } from "express";
 import { authRouter } from "./routes/auth.js";
 import { bookingsRouter } from "./routes/bookings.js";
@@ -21,6 +22,20 @@ const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => 
 
 export function createApp() {
   const app = express();
+  const allowedOrigins = ["http://localhost:5173"];
+  const frontendUrl = process.env.FRONTEND_URL;
+
+  if (frontendUrl) {
+    allowedOrigins.push(new URL(frontendUrl).origin);
+  }
+
+  app.use(
+    cors({
+      origin: allowedOrigins,
+      methods: ["GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization"]
+    })
+  );
   app.use(express.json({ limit: "10kb" }));
 
   app.get("/health", (_request, response) => {

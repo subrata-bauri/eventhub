@@ -199,6 +199,58 @@ The status update is conditional on the booking still being confirmed and the
 event not having started, so concurrent or repeated requests cannot restore
 the same tickets more than once. A different user cannot cancel the booking.
 
+## Screenshots
+
+### Login and registration
+
+**Login**
+
+![EventHub login page with an empty sign-in form](screenshots/login.png)
+
+**Registration**
+
+![EventHub registration page with an empty account creation form](screenshots/registration.png)
+
+### Event discovery and bookings
+
+**Event dashboard**
+
+![Upcoming events dashboard with event photos, ticket prices, and seat availability](screenshots/event-dashboard.png)
+
+**Search and filters**
+
+![Event search results filtered by date range and a maximum ticket price of $70](screenshots/event-search-and-filters.png)
+
+**Ticket booking**
+
+![Ticket booking form showing two tickets to Northwest Indie Nights and a $96 total](screenshots/ticket-booking.png)
+
+**My bookings**
+
+![My Bookings page showing confirmed and cancelled reservations](screenshots/my-bookings.png)
+
+### Event administration
+
+**Admin dashboard**
+
+![Administrator dashboard with four KPI cards and the event management table](screenshots/admin-dashboard.png)
+
+**Add event**
+
+![Create an event dialog with event details and an optional image URL field](screenshots/admin-add-event.png)
+
+**Edit event**
+
+![Edit event details dialog populated with a seeded event](screenshots/admin-edit-event.png)
+
+**Add seats**
+
+![Inline Add Seats form showing a 25-seat addition ready to confirm](screenshots/admin-add-seats.png)
+
+### Mobile responsive view
+
+<img src="screenshots/mobile-responsive.png" alt="Mobile administrator dashboard with navigation, KPI cards, and a stacked event row" width="390">
+
 ## TDD approach
 
 Work on one feature at a time: write a focused test and run it to confirm it

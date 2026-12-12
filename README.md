@@ -43,11 +43,13 @@ npm run typecheck
 
 ## Database
 
-The Prisma schema is in `backend/prisma/schema.prisma`. Configure three
-PostgreSQL databases in `backend/.env`: `eventhub_dev` for development,
-`eventhub_test` for tests, and `eventhub_shadow` for Prisma's development
-migration checks. Create the databases and update the example credentials before
-running migrations.
+The Prisma schema is in `backend/prisma/schema.prisma`. Configure PostgreSQL
+databases in `backend/.env`: `eventhub_dev` for development and `eventhub_test`
+for tests. `SHADOW_DATABASE_URL` is optional; when set, it points Prisma's
+development migration checks at a dedicated shadow database. When omitted,
+Prisma creates its temporary shadow database itself, so the database user must
+have permission to create databases. Set `DATABASE_URL` for Prisma commands
+and update the example credentials before running migrations.
 
 ```powershell
 npm run db:validate

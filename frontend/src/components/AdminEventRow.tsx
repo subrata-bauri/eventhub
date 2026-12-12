@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { EventSummary } from "../api/events";
 import { EventImage } from "./EventImage";
@@ -83,87 +83,109 @@ export function AdminEventRow({
 
   return (
     <>
-      <tr className="border-t border-slate-100 align-middle">
-        <td className="px-4 py-3">
-          <EventImage
-            imageUrl={event.imageUrl}
-            alt={`${event.name} thumbnail`}
-            className="h-14 w-20 rounded-lg border border-slate-200 object-cover"
-          />
+      <tr className="mb-3 block rounded-xl border border-slate-200 bg-white align-middle lg:mb-0 lg:table-row lg:rounded-none lg:border-x-0 lg:border-b-0">
+        <td className="block border-b border-slate-100 px-3 py-3 lg:table-cell lg:border-0 lg:px-2 lg:py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <EventImage
+              imageUrl={event.imageUrl}
+              alt={`${event.name} thumbnail`}
+              className="h-10 w-12 shrink-0 rounded-lg border border-slate-200 object-cover"
+            />
+            <div className="min-w-0">
+              <p className="break-words font-semibold leading-5 text-slate-900">{event.name}</p>
+              <p className="mt-0.5 break-all font-mono text-[11px] font-semibold text-violet-800">
+                {event.code}
+              </p>
+            </div>
+          </div>
         </td>
-        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-violet-800">
-          {event.code}
-        </td>
-        <td className="min-w-52 px-4 py-3 font-semibold text-slate-900">{event.name}</td>
-        <td className="whitespace-nowrap px-4 py-3 text-slate-600">{event.category}</td>
-        <td className="min-w-48 px-4 py-3 text-slate-600">
-          <span className="inline-flex items-start gap-2">
-            <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-            {event.venue}
+        <td className="block border-b border-slate-100 px-3 py-2.5 text-sm text-slate-600 lg:table-cell lg:border-0 lg:px-2 lg:py-3">
+          <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400 lg:hidden">
+            Category
           </span>
+          <span className="break-words">{event.category}</span>
         </td>
-        <td className="min-w-44 whitespace-nowrap px-4 py-3 text-slate-600">
-          <span className="inline-flex items-start gap-2">
-            <CalendarDays aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-            {formatDateTime(event.startsAt)}
+        <td className="block border-b border-slate-100 px-3 py-2.5 text-sm text-slate-600 lg:table-cell lg:border-0 lg:px-2 lg:py-3">
+          <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400 lg:hidden">
+            Venue
           </span>
+          <span className="break-words">{event.venue}</span>
         </td>
-        <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-800">
-          {formatPrice(event.ticketPrice, event.currencyCode)}
+        <td className="block border-b border-slate-100 px-3 py-2.5 text-sm text-slate-600 lg:table-cell lg:border-0 lg:px-2 lg:py-3">
+          <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400 lg:hidden">
+            Date and time
+          </span>
+          <span className="break-words">{formatDateTime(event.startsAt)}</span>
         </td>
-        <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+        <td className="block border-b border-slate-100 px-3 py-2.5 text-sm font-medium text-slate-800 lg:table-cell lg:border-0 lg:px-2 lg:py-3">
+          <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400 lg:hidden">
+            Ticket price
+          </span>
+          <span className="break-words">{formatPrice(event.ticketPrice, event.currencyCode)}</span>
+        </td>
+        <td className="block border-b border-slate-100 px-3 py-2.5 text-sm text-slate-600 lg:table-cell lg:border-0 lg:px-2 lg:py-3">
+          <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400 lg:hidden">
+            Available seats
+          </span>
           {event.availableSeats === 0 ? (
             <span className="font-medium text-rose-700">Sold out</span>
           ) : (
-            event.availableSeats
+            <span className="break-all">{event.availableSeats.toLocaleString()}</span>
           )}
         </td>
-        <td className="px-4 py-3">
-          <div className="flex min-w-48 flex-wrap gap-2">
+        <td className="block px-3 py-2.5 lg:table-cell lg:px-1 lg:py-3">
+          <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400 lg:hidden">
+            Actions
+          </span>
+          <div
+            role="group"
+            aria-label={`Actions for ${event.name}`}
+            className="flex items-center gap-1"
+          >
             <button
               type="button"
               aria-label={`Edit ${event.name}`}
+              title="Edit event"
               disabled={disabled || isWorking}
               onClick={() => onEdit(event)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-600 disabled:opacity-50"
             >
               <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
-              Edit
             </button>
             <button
               type="button"
               aria-label={`Add seats for ${event.name}`}
+              title="Add seats"
               disabled={disabled || isWorking}
               onClick={() => {
                 setSeatFormOpen((open) => !open);
                 setConfirmingDelete(false);
                 setOperationError("");
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 px-2.5 py-2 text-xs font-semibold text-violet-800 hover:bg-violet-50 disabled:opacity-50"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-violet-200 text-violet-800 hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-violet-600 disabled:opacity-50"
             >
               <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-              Add seats
             </button>
             <button
               type="button"
               aria-label={`Delete ${event.name}`}
+              title="Delete event"
               disabled={disabled || isWorking}
               onClick={() => {
                 setConfirmingDelete(true);
                 setSeatFormOpen(false);
                 setOperationError("");
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-2.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-rose-200 text-rose-700 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-600 disabled:opacity-50"
             >
               <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
-              Delete
             </button>
           </div>
         </td>
       </tr>
       {(seatFormOpen || confirmingDelete || operationError) && (
-        <tr className="border-t border-slate-100 bg-slate-50">
-          <td colSpan={9} className="px-4 py-4">
+        <tr className="mb-3 block rounded-xl border border-slate-200 bg-slate-50 lg:mb-0 lg:table-row lg:border-x-0 lg:border-b-0">
+          <td colSpan={7} className="block px-3 py-4 lg:table-cell lg:px-4">
             {seatFormOpen && (
               <form
                 aria-label={`Add seats to ${event.name}`}

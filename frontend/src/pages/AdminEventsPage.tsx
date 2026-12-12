@@ -232,17 +232,17 @@ export function AdminEventsPage() {
           {!isLoading && (!loadError || events.length > 0) && (
             <section
               aria-label="Event metrics"
-              className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
+              className="mb-6 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4"
             >
               {metrics.map((metric) => (
                 <dl
                   key={metric.label}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5"
+                  className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm sm:px-4 sm:py-4"
                 >
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <dt className="break-words text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-xs">
                     {metric.label}
                   </dt>
-                  <dd className="mt-2 text-2xl font-semibold tracking-tight text-[#17213d]">
+                  <dd className="mt-1.5 text-xl font-semibold tracking-tight text-[#17213d] sm:mt-2 sm:text-2xl">
                     {metric.value.toLocaleString()}
                   </dd>
                 </dl>
@@ -309,43 +309,46 @@ export function AdminEventsPage() {
             </div>
           )}
           {events.length > 0 && (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
               <table
                 aria-label="Event management"
-                className="w-full min-w-[1160px] border-collapse text-left text-sm"
+                className="block w-full text-left text-xs lg:table lg:table-fixed lg:text-sm"
               >
-                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <colgroup className="hidden lg:table-column-group">
+                  <col style={{ width: "26%" }} />
+                  <col style={{ width: "12%" }} />
+                  <col style={{ width: "16%" }} />
+                  <col style={{ width: "17%" }} />
+                  <col style={{ width: "9%" }} />
+                  <col style={{ width: "9%" }} />
+                  <col style={{ width: "11%" }} />
+                </colgroup>
+                <thead className="hidden bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500 lg:table-header-group">
                   <tr>
-                    <th scope="col" className="px-4 py-3">
-                      Image
+                    <th scope="col" className="break-words px-2 py-2">
+                      Event
                     </th>
-                    <th scope="col" className="px-4 py-3">
-                      Event code
-                    </th>
-                    <th scope="col" className="px-4 py-3">
-                      Name
-                    </th>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="break-words px-2 py-2">
                       Category
                     </th>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="break-words px-2 py-2">
                       Venue
                     </th>
-                    <th scope="col" className="px-4 py-3">
-                      Date and time
+                    <th scope="col" className="break-words px-2 py-2">
+                      Date &amp; time
                     </th>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="break-words px-2 py-2">
                       Ticket price
                     </th>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="break-words px-2 py-2">
                       Available seats
                     </th>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="break-words px-1 py-2">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="block lg:table-row-group">
                   {events.map((event) => (
                     <AdminEventRow
                       key={event.id}

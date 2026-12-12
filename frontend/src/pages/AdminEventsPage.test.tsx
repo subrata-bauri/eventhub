@@ -137,12 +137,33 @@ describe("Administrator event management", () => {
     const user = userEvent.setup();
     await openAdminPage(user);
 
-    expect(screen.getByRole("table", { name: "Event management" })).toBeInTheDocument();
-    expect(screen.getByRole("row", { name: /SUMMER-27.*Summer Music Fest/ })).toBeInTheDocument();
+    const table = screen.getByRole("table", { name: "Event management" });
+    expect(table).toBeInTheDocument();
+    expect(table).toHaveClass("block", "w-full", "lg:table", "lg:table-fixed");
+    expect(table.parentElement).not.toHaveClass("overflow-x-auto");
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(7);
+    const row = screen.getByRole("row", { name: /Summer Music Fest.*SUMMER-27/ });
+    expect(row).toBeInTheDocument();
+    expect(row).toHaveClass("block", "lg:table-row");
+    expect(within(row).getByText("Riverside Park")).toBeInTheDocument();
+    expect(within(row).getByText("Music")).toBeInTheDocument();
+    expect(within(row).getByText("$35.00")).toBeInTheDocument();
+    expect(within(row).getByText("80")).toBeInTheDocument();
+    expect(within(row).getByText("Category")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Summer Music Fest thumbnail" })).toHaveAttribute(
       "src",
       event.imageUrl
     );
+    expect(within(row).getByRole("button", { name: "Edit Summer Music Fest" })).toHaveAttribute(
+      "title",
+      "Edit event"
+    );
+    expect(
+      within(row).getByRole("button", { name: "Delete Summer Music Fest" })
+    ).toHaveAttribute("title", "Delete event");
+    expect(
+      within(row).getByRole("button", { name: "Add seats for Summer Music Fest" })
+    ).toHaveAttribute("title", "Add seats");
     expect(screen.getByText("Total Events")).toBeInTheDocument();
     expect(screen.getByText("Upcoming Events")).toBeInTheDocument();
     expect(screen.getByText("Available Seats")).toBeInTheDocument();
@@ -239,7 +260,7 @@ describe("Administrator event management", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent("Event created successfully.");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("row", { name: /NEW-27.*New Summer Show/ })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /New Summer Show.*NEW-27/ })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenNthCalledWith(
       4,
       "/api/events",
@@ -361,7 +382,7 @@ describe("Administrator event management", () => {
     await user.click(screen.getByRole("button", { name: "Confirm seat addition" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Seats added successfully.");
-    const updatedRow = screen.getByRole("row", { name: /SUMMER-27.*Summer Music Fest/ });
+    const updatedRow = screen.getByRole("row", { name: /Summer Music Fest.*SUMMER-27/ });
     expect(within(updatedRow).getByText("105")).toBeInTheDocument();
     expect(screen.getByText("Available Seats").parentElement).toHaveTextContent("105");
     expect(fetchMock).toHaveBeenNthCalledWith(
@@ -377,7 +398,7 @@ describe("Administrator event management", () => {
   it("requires confirmation before deleting an event", async () => {
     const user = userEvent.setup();
     await openAdminPage(user);
-    const row = screen.getByRole("row", { name: /SUMMER-27.*Summer Music Fest/ });
+    const row = screen.getByRole("row", { name: /Summer Music Fest.*SUMMER-27/ });
 
     await user.click(within(row).getByRole("button", { name: "Delete Summer Music Fest" }));
 
@@ -391,7 +412,9 @@ describe("Administrator event management", () => {
     await user.click(screen.getByRole("button", { name: "Confirm deletion" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Event deleted successfully.");
-    expect(screen.queryByRole("row", { name: /SUMMER-27.*Summer Music Fest/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("row", { name: /Summer Music Fest.*SUMMER-27/ })
+    ).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenNthCalledWith(
       4,
       "/api/events/event-1",

@@ -104,6 +104,27 @@ The access token is held in React memory and sent as a bearer token for
 authenticated API requests. It is not written to browser storage; refreshing
 the page ends the session and requires another sign-in.
 
+## Test Report
+
+Latest full-suite run: **2026-12-12**.
+
+| Suite | Command (run from its directory) | Passed | Failed | Skipped |
+| --- | --- | ---: | ---: | ---: |
+| Backend | `npm run test:coverage -- --testTimeout=20000` | 87 | 0 | 0 |
+| Frontend | `npm run test:coverage` | 33 | 0 | 0 |
+
+| Coverage | Backend | Frontend |
+| --- | ---: | ---: |
+| Statements | 84.39% | 88.11% |
+| Branches | 75.53% | 82.74% |
+| Functions | 95.55% | 89.17% |
+| Lines | 84.35% | 88.47% |
+
+The backend's initial run hit Vitest's default 5-second timeout in the seed
+idempotency test; the full suite passed on rerun with a 20-second test timeout.
+See the [audit report](reports/audit-report.md) for captured Vitest output and
+coverage details.
+
 The schema uses PostgreSQL UUIDs for IDs, exact `DECIMAL(12,2)` amounts with
 currency codes, and timezone-aware timestamps. A booking stores its own total
 and currency so later event price changes cannot alter booking history. Event

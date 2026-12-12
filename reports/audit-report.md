@@ -1,32 +1,52 @@
 # EventHub Application Audit
 
-**Date:** 2026-12-11
+**Date:** 2026-12-12
 
 **Result:** Automated checks and local full-stack smoke testing passed. No
 application behavior defect was reproduced, so no regression test or application
 code fix was needed.
 
-## Verification results
+## Latest test results
 
-| Area | Command or exercise | Result |
-| --- | --- | --- |
-| Backend tests and coverage | `npm run test:coverage` | 12 test files, 83 tests passed |
-| Backend statements | V8 coverage | 84.57% |
-| Backend branches | V8 coverage | 76.20% |
-| Backend functions | V8 coverage | 95.00% |
-| Backend lines | V8 coverage | 84.53% |
-| Backend typecheck and build | `npm run typecheck`, `npm run build` | Passed |
-| Database setup | `npm run db:validate`, `npm run db:generate`, `npm run db:migrate:test` | Passed |
-| Frontend tests and coverage | `npm run test:coverage` | 4 test files, 27 tests passed |
-| Frontend statements | V8 coverage | 87.28% |
-| Frontend branches | V8 coverage | 82.92% |
-| Frontend functions | V8 coverage | 87.76% |
-| Frontend lines | V8 coverage | 87.55% |
-| Frontend lint, typecheck, and build | `npm run lint`, `npm run typecheck`, `npm run build` | Passed |
+| Suite | Command (run from suite directory) | Passed | Failed | Skipped |
+| --- | --- | ---: | ---: | ---: |
+| Backend | `npm run test:coverage -- --testTimeout=20000` | 87 | 0 | 0 |
+| Frontend | `npm run test:coverage` | 33 | 0 | 0 |
+
+### Captured Vitest output
+
+Backend:
+
+```text
+Test Files  13 passed (13)
+Tests       87 passed (87)
+Statements  : 84.39% ( 346/410 )
+Branches    : 75.53% ( 247/327 )
+Functions   : 95.55% ( 43/45 )
+Lines       : 84.35% ( 345/409 )
+```
+
+Frontend:
+
+```text
+Test Files  5 passed (5)
+Tests       33 passed (33)
+Statements  : 88.11% ( 467/530 )
+Branches    : 82.74% ( 307/371 )
+Functions   : 89.17% ( 140/157 )
+Lines       : 88.47% ( 453/512 )
+```
+
+The first backend coverage run reported 86 tests passed and one timeout: the
+seed idempotency test exceeded Vitest's default 5-second test timeout. The
+backend suite was rerun with `--testTimeout=20000`; all 87 tests passed. The
+frontend suite passed on its initial run.
 
 Coverage includes backend `src/**/*.ts` other than generated Prisma code, and
 frontend application TS/TSX excluding test and setup files. No coverage
-threshold was configured.
+threshold was configured. The earlier typecheck, build, database, lint, and
+browser verification results below are from the 2026-12-11 audit; they were not
+rerun as part of this test-report update.
 
 The first backend test invocation lacked `JWT_SECRET` and failed during
 authentication setup. The complete suite passed when rerun with an ephemeral

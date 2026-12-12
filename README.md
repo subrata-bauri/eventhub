@@ -289,46 +289,25 @@ committing each small, descriptive change.
 
 ## My AI Usage
 
-AI assistance was used to initialize the project structure, configure the
-backend tooling, and create and verify the initial health-check test scaffold.
-AI assistance was also used to design the Prisma schema and migration, configure
-separate development and test database connections, and verify the database
-setup. It was also used to develop and test the user-registration endpoint,
-password hashing, validation, duplicate handling, and role protection.
-AI assistance was also used to implement and test login, signed access tokens,
-and authentication and authorization middleware.
-AI assistance was also used to implement and test event creation, upcoming
-event listing, administrator updates, and archival while preserving booking
-history, including database-enforced event-code uniqueness.
-AI assistance was also used to implement and test authenticated event search
-with text, date, and price filters, combined queries, validation, and empty
-results.
-AI assistance was also used to implement and test ticket booking, transactional
-seat updates, stored booking totals, validation, and concurrent booking safety.
-AI assistance was also used to implement and test administrator-only seat
-additions, validation, missing-event handling, and seat-count overflow
-protection.
-AI assistance was also used to implement and test user-scoped booking history
-and transactional cancellation, including ownership, event-start, repeat
-cancellation, and concurrent-request checks.
-AI assistance was also used to scaffold the React and TypeScript frontend,
-implement responsive registration and login screens, connect them to the
-authentication API, manage in-memory sessions, and test protected navigation.
-AI assistance was also used to build the event dashboard and My Bookings page,
-including backend-backed search and booking flows. The administrator interface
-uses the existing protected event endpoints to create, edit, archive, and add
-seats to events, with role-gated navigation and confirmation before deletion.
-AI assistance was also used to review the completed application, add backend
-and frontend coverage reporting, run the full automated checks, exercise the
-local customer and administrator workflows, and document the audit results.
-No application behavior fixes were needed during this review.
-AI assistance was also used to add repeatable demo data for users, events and
-bookings, with hashed demo passwords and verified seat and booking-price
-consistency.
-AI assistance was also used to simplify the shared EventHub visual styling
-across authentication, event discovery, booking history and administrator
-event-management screens, while retaining the existing responsive layouts and
-interactions.
-AI assistance was also used to add optional event image URLs, seeded event
-images, customer and administrator image fallbacks, and to replace the
-administrator event cards with a responsive table and data-derived KPIs.
+I used GitHub Copilot in VS Code as a coding and debugging partner. It helped me
+set up the project, work through the backend and frontend features, prepare seed
+data, and refine the interfaces. I set the requirements and boundaries: for
+example, I wanted separate development and test databases, booking history
+preserved when events are removed, and no administrator self-registration.
+
+I kept to a feature-by-feature TDD workflow. I asked Copilot to write a focused
+test first, run it to confirm the expected failure, then implement the smallest
+change and rerun the tests. I reviewed results against my requirements, asked
+for actual test output, and used type checks, builds, database checks, and
+browser validation as additional evidence instead of accepting a claim that
+something worked.
+
+I also made changes when a result did not meet the requirements. After seeing
+that the admin event table overflowed, I asked for a responsive stacked mobile
+layout, compact icon actions, and wrapped text rather than hiding or scrolling
+past information. I kept the admin scope limited to event management and asked
+that the customer flows use real backend data.
+
+This project shaped my workflow around small, testable changes: Copilot helped
+with implementation and debugging, while the tests and explicit product
+decisions guided what to build and when a change was ready.

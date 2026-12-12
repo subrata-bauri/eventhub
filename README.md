@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/subrata-bauri/eventhub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/subrata-bauri/eventhub/actions/workflows/ci.yml)
 
+**Live demo:** https://eventhub-psi-neon.vercel.app
+  (Backend runs on Render's free plan, so the first request may take up to a minute.)
+  Demo login: `user@eventhub.com` / `User123`, admin `admin@eventhub.com` / `Admin123`
+
 EventHub is a full-stack event ticket booking system. The repository is organized
 with separate `backend/` and `frontend/` directories. The backend provides
 authentication, event management, ticket booking and booking history; the
@@ -154,11 +158,6 @@ bytes; for example, generate a value with:
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-For local development or evaluation, provision an administrator with a
-one-time seed command that reads `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the
-ignored environment file, hashes the password, and creates an `ADMIN` record.
-Keep it separate from public registration, use no default credentials, and
-restrict it to the intended development/evaluation database.
 
 ## Event management
 

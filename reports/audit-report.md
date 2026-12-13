@@ -1,17 +1,19 @@
 # EventHub Application Audit
 
-**Date:** 2026-12-12
+**Date:** 2026-12-13 (backend events refactor verification; broader application
+audit performed 2026-12-12)
 
-**Result:** Automated checks and local full-stack smoke testing passed. No
-application behavior defect was reproduced, so no regression test or application
-code fix was needed.
+**Result:** The backend events refactor passed its complete test suite,
+typecheck, and production build. The broader application audit and local
+full-stack smoke tests below were performed on 2026-12-12. No application
+behavior defect was reproduced during that audit.
 
 ## Latest test results
 
 | Suite | Command (run from suite directory) | Passed | Failed | Skipped |
 | --- | --- | ---: | ---: | ---: |
-| Backend | `npm run test:coverage -- --testTimeout=20000` | 87 | 0 | 0 |
-| Frontend | `npm run test:coverage` | 33 | 0 | 0 |
+| Backend (2026-12-13) | `npm run test:coverage -- --testTimeout=20000` | 91 | 0 | 0 |
+| Frontend (2026-12-12) | `npm run test:coverage` | 33 | 0 | 0 |
 
 ### Captured Vitest output
 
@@ -19,11 +21,11 @@ Backend:
 
 ```text
 Test Files  13 passed (13)
-Tests       87 passed (87)
-Statements  : 84.39% ( 346/410 )
-Branches    : 75.53% ( 247/327 )
-Functions   : 95.55% ( 43/45 )
-Lines       : 84.35% ( 345/409 )
+Tests       91 passed (91)
+Statements  : 85.13% ( 378/444 )
+Branches    : 76.26% ( 257/337 )
+Functions   : 96.36% ( 53/55 )
+Lines       : 85.10% ( 377/443 )
 ```
 
 Frontend:
@@ -37,16 +39,22 @@ Functions   : 89.17% ( 140/157 )
 Lines       : 88.47% ( 453/512 )
 ```
 
-The first backend coverage run reported 86 tests passed and one timeout: the
-seed idempotency test exceeded Vitest's default 5-second test timeout. The
-backend suite was rerun with `--testTimeout=20000`; all 87 tests passed. The
-frontend suite passed on its initial run.
+The backend coverage run before the refactor reported 86 tests passed and one
+timeout: the seed idempotency test exceeded Vitest's default 5-second test
+timeout. After the refactor, the backend suite was rerun with
+`--testTimeout=20000`; all 91 tests passed. Frontend coverage values remain from
+the 2026-12-12 run.
 
 Coverage includes backend `src/**/*.ts` other than generated Prisma code, and
 frontend application TS/TSX excluding test and setup files. No coverage
-threshold was configured. The earlier typecheck, build, database, lint, and
-browser verification results below are from the 2026-12-11 audit; they were not
-rerun as part of this test-report update.
+threshold was configured. Backend `npm run typecheck` and `npm run build` both
+passed after the refactor. The earlier database, lint, and browser verification
+results below were not repeated as part of this backend refactor.
+
+The event route now coordinates HTTP concerns while dedicated modules handle
+event input/search validation (`backend/src/events/validation.ts`), event
+management database operations (`management.ts`), ticket booking transactions
+(`booking.ts`), and Prisma selections/response serialization (`serializers.ts`).
 
 The first backend test invocation lacked `JWT_SECRET` and failed during
 authentication setup. The complete suite passed when rerun with an ephemeral

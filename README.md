@@ -26,6 +26,14 @@ and booking endpoints, plus a minimal Express health check.
 
 Use Node.js 22.12 or newer and PostgreSQL 13 or newer.
 
+Event HTTP endpoints are registered in `backend/src/routes/events.ts`.
+Request and search validation lives in `backend/src/events/validation.ts`;
+event queries and management operations are in
+`backend/src/events/management.ts`; booking's seat update and booking insert
+stay together in the transaction in `backend/src/events/booking.ts`.
+`backend/src/events/serializers.ts` defines Prisma selections and formats
+monetary values for API responses.
+
 ```powershell
 cd backend
 npm install
@@ -114,22 +122,23 @@ the page ends the session and requires another sign-in.
 
 ## Test Report
 
-Latest full-suite run: **2026-12-12**.
+Latest backend verification: **2026-12-13**. The frontend results below are
+from its previously recorded coverage run on **2026-12-12**.
 
 | Suite | Command (run from its directory) | Passed | Failed | Skipped |
 | --- | --- | ---: | ---: | ---: |
-| Backend | `npm run test:coverage -- --testTimeout=20000` | 87 | 0 | 0 |
+| Backend | `npm run test:coverage -- --testTimeout=20000` | 91 | 0 | 0 |
 | Frontend | `npm run test:coverage` | 33 | 0 | 0 |
 
 | Coverage | Backend | Frontend |
 | --- | ---: | ---: |
-| Statements | 84.39% | 88.11% |
-| Branches | 75.53% | 82.74% |
-| Functions | 95.55% | 89.17% |
-| Lines | 84.35% | 88.47% |
+| Statements | 85.13% | 88.11% |
+| Branches | 76.26% | 82.74% |
+| Functions | 96.36% | 89.17% |
+| Lines | 85.10% | 88.47% |
 
-The backend's initial run hit Vitest's default 5-second timeout in the seed
-idempotency test; the full suite passed on rerun with a 20-second test timeout.
+The backend refactor verification also passed `npm run typecheck` and
+`npm run build`. The backend suite was run with a 20-second per-test timeout.
 See the [audit report](reports/audit-report.md) for captured Vitest output and
 coverage details.
 

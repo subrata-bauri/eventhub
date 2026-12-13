@@ -3,6 +3,12 @@ import { Router } from "express";
 import { authenticate, requireRole } from "../middleware/auth.js";
 import { getPrismaClient } from "../db.js";
 import {
+  BOOKING_SELECT,
+  EVENT_SELECT,
+  serializeBooking,
+  serializeEvent
+} from "../events/serializers.js";
+import {
   isPositiveWholeNumber,
   isRecord,
   isUuid,
@@ -10,38 +16,6 @@ import {
   validateEventInput,
   validateEventSearch
 } from "../events/validation.js";
-
-const EVENT_SELECT = {
-  id: true,
-  code: true,
-  name: true,
-  venue: true,
-  category: true,
-  imageUrl: true,
-  startsAt: true,
-  ticketPrice: true,
-  currencyCode: true,
-  availableSeats: true,
-  createdAt: true,
-  updatedAt: true
-} satisfies Prisma.EventSelect;
-
-const BOOKING_SELECT = {
-  id: true,
-  userId: true,
-  eventId: true,
-  ticketCount: true,
-  totalPrice: true,
-  currencyCode: true,
-  bookedAt: true,
-  status: true
-} satisfies Prisma.BookingSelect;
-
-function serializeEvent<T extends { ticketPrice: Prisma.Decimal }>(
-  event: T
-): Omit<T, "ticketPrice"> & { ticketPrice: string } {
-  return { ...event, ticketPrice: event.ticketPrice.toFixed(2) };
-}
 
 export const eventsRouter = Router();
 
@@ -165,10 +139,7 @@ eventsRouter.post("/:id/book", authenticate, async (request, response, next) => 
       return response.status(409).json({ error: "Not enough seats are available." });
     }
 
-    return response.status(201).json({
-      ...result.booking,
-      totalPrice: result.booking.totalPrice.toFixed(2)
-    });
+    return response.status(201).json(serializeBooking(result.booking));
   } catch (error) {
     return next(error);
   }

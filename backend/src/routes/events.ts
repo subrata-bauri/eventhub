@@ -1,18 +1,23 @@
-import { Prisma } from "../generated/prisma/client.js";
 import { Router } from "express";
 import { authenticate, requireRole } from "../middleware/auth.js";
 import { getPrismaClient } from "../db.js";
 import {
   BOOKING_SELECT,
-  EVENT_SELECT,
   serializeBooking,
   serializeEvent
 } from "../events/serializers.js";
 import {
+  addEventSeats,
+  createEvent,
+  deleteEvent,
+  listUpcomingEvents,
+  searchEvents,
+  updateEvent
+} from "../events/management.js";
+import {
   isPositiveWholeNumber,
   isRecord,
   isUuid,
-  MAX_INTEGER_VALUE,
   validateEventInput,
   validateEventSearch
 } from "../events/validation.js";
@@ -31,38 +36,18 @@ eventsRouter.post("/:id/add-seats", authenticate, requireRole("ADMIN"), async (r
   }
 
   try {
-    const event = await getPrismaClient().event.update({
-      where: {
-        id: eventId,
-        deletedAt: null,
-        availableSeats: { lte: MAX_INTEGER_VALUE - seats }
-      },
-      data: { availableSeats: { increment: seats } },
-      select: EVENT_SELECT
-    });
-
-    return response.status(200).json(serializeEvent(event));
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
-    ) {
-      try {
-        const event = await getPrismaClient().event.findFirst({
-          where: { id: eventId, deletedAt: null },
-          select: { id: true }
-        });
-        if (!event) {
-          return response.status(404).json({ error: "Event not found." });
-        }
-        return response.status(409).json({
-          error: "Available seats cannot exceed the supported limit."
-        });
-      } catch (lookupError) {
-        return next(lookupError);
+    const result = await addEventSeats(eventId, seats);
+    if (!result.success) {
+      if (result.reason === "NOT_FOUND") {
+        return response.status(404).json({ error: "Event not found." });
       }
+      return response.status(409).json({
+        error: "Available seats cannot exceed the supported limit."
+      });
     }
 
+    return response.status(200).json(serializeEvent(result.value));
+  } catch (error) {
     return next(error);
   }
 });
@@ -152,12 +137,7 @@ eventsRouter.get("/search", authenticate, async (request, response, next) => {
   }
 
   try {
-    const events = await getPrismaClient().event.findMany({
-      where: validation.where,
-      orderBy: { startsAt: "asc" },
-      select: EVENT_SELECT
-    });
-
+    const events = await searchEvents(validation.where);
     return response.status(200).json(events.map(serializeEvent));
   } catch (error) {
     return next(error);
@@ -166,15 +146,7 @@ eventsRouter.get("/search", authenticate, async (request, response, next) => {
 
 eventsRouter.get("/", authenticate, async (_request, response, next) => {
   try {
-    const events = await getPrismaClient().event.findMany({
-      where: {
-        startsAt: { gt: new Date() },
-        deletedAt: null
-      },
-      orderBy: { startsAt: "asc" },
-      select: EVENT_SELECT
-    });
-
+    const events = await listUpcomingEvents();
     return response.status(200).json(events.map(serializeEvent));
   } catch (error) {
     return next(error);
@@ -193,26 +165,18 @@ eventsRouter.put("/:id", authenticate, requireRole("ADMIN"), async (request, res
   }
 
   try {
-    const event = await getPrismaClient().event.update({
-      where: { id, deletedAt: null },
-      data: validation.event,
-      select: EVENT_SELECT
-    });
-
-    return response.status(200).json(serializeEvent(event));
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
+    const result = await updateEvent(id, validation.event);
+    if (!result.success) {
+      if (result.reason === "DUPLICATE_CODE") {
         return response.status(409).json({
           error: "An event with this code already exists."
         });
       }
-
-      if (error.code === "P2025") {
-        return response.status(404).json({ error: "Event not found." });
-      }
+      return response.status(404).json({ error: "Event not found." });
     }
 
+    return response.status(200).json(serializeEvent(result.value));
+  } catch (error) {
     return next(error);
   }
 });
@@ -224,12 +188,7 @@ eventsRouter.delete("/:id", authenticate, requireRole("ADMIN"), async (request, 
   }
 
   try {
-    const result = await getPrismaClient().event.updateMany({
-      where: { id, deletedAt: null },
-      data: { deletedAt: new Date() }
-    });
-
-    if (result.count === 0) {
+    if (!(await deleteEvent(id))) {
       return response.status(404).json({ error: "Event not found." });
     }
 
@@ -246,22 +205,15 @@ eventsRouter.post("/", authenticate, requireRole("ADMIN"), async (request, respo
   }
 
   try {
-    const event = await getPrismaClient().event.create({
-      data: validation.event,
-      select: EVENT_SELECT
-    });
-
-    return response.status(201).json(serializeEvent(event));
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
+    const result = await createEvent(validation.event);
+    if (!result.success) {
       return response.status(409).json({
         error: "An event with this code already exists."
       });
     }
 
+    return response.status(201).json(serializeEvent(result.value));
+  } catch (error) {
     return next(error);
   }
 });

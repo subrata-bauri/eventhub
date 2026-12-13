@@ -1,11 +1,7 @@
 import { Router } from "express";
 import { authenticate, requireRole } from "../middleware/auth.js";
-import { getPrismaClient } from "../db.js";
-import {
-  BOOKING_SELECT,
-  serializeBooking,
-  serializeEvent
-} from "../events/serializers.js";
+import { bookEvent } from "../events/booking.js";
+import { serializeBooking, serializeEvent } from "../events/serializers.js";
 import {
   addEventSeats,
   createEvent,
@@ -70,55 +66,12 @@ eventsRouter.post("/:id/book", authenticate, async (request, response, next) => 
   }
 
   try {
-    const now = new Date();
-    const result = await getPrismaClient().$transaction(async (transaction) => {
-      const seatUpdate = await transaction.event.updateMany({
-        where: {
-          id: eventId,
-          deletedAt: null,
-          startsAt: { gt: now },
-          availableSeats: { gte: tickets }
-        },
-        data: { availableSeats: { decrement: tickets } }
-      });
-
-      if (seatUpdate.count === 0) {
-        const event = await transaction.event.findFirst({
-          where: { id: eventId, deletedAt: null },
-          select: { startsAt: true, availableSeats: true }
-        });
-        if (!event) {
-          return { error: "NOT_FOUND" as const };
-        }
-        if (event.startsAt <= now) {
-          return { error: "EVENT_STARTED" as const };
-        }
-        return { error: "INSUFFICIENT_SEATS" as const };
-      }
-
-      const event = await transaction.event.findUniqueOrThrow({
-        where: { id: eventId },
-        select: { ticketPrice: true, currencyCode: true }
-      });
-      const booking = await transaction.booking.create({
-        data: {
-          userId,
-          eventId,
-          ticketCount: tickets,
-          totalPrice: event.ticketPrice.mul(tickets),
-          currencyCode: event.currencyCode
-        },
-        select: BOOKING_SELECT
-      });
-
-      return { booking };
-    });
-
-    if ("error" in result) {
-      if (result.error === "NOT_FOUND") {
+    const result = await bookEvent(eventId, userId, tickets);
+    if (!result.success) {
+      if (result.reason === "NOT_FOUND") {
         return response.status(404).json({ error: "Event not found." });
       }
-      if (result.error === "EVENT_STARTED") {
+      if (result.reason === "EVENT_STARTED") {
         return response.status(400).json({ error: "This event has already started." });
       }
       return response.status(409).json({ error: "Not enough seats are available." });
